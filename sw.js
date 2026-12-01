@@ -1,4 +1,4 @@
-const CACHE_NAME = "english-quiz-v15";
+const CACHE_NAME = "english-quiz-v17";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -18,6 +18,7 @@ const APP_SHELL = [
   "./data/grammar3.json",
   "./data/vocabulary3.json",
   "./assets/icon.svg",
+  "./assets/cat.webp",
 ];
 
 self.addEventListener("install", (event) => {

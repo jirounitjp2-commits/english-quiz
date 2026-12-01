@@ -118,7 +118,11 @@ function setGrade(grade) {
   state.grammar = state.gradeData[grade].grammar;
   state.vocabulary = state.gradeData[grade].vocabulary;
   document.body.dataset.grade = String(grade);
-  elements.mascot.textContent = { 1: "🦊", 2: "🐰", 3: "🦄" }[grade];
+  if (grade === 1) {
+    elements.mascot.innerHTML = '<img src="./assets/cat.webp" alt="" class="mascot-img">';
+  } else {
+    elements.mascot.textContent = { 2: "🐰", 3: "🦄" }[grade];
+  }
   elements.gradeTabs.forEach((tab) => {
     const selected = Number(tab.dataset.grade) === grade;
     tab.classList.toggle("is-active", selected);

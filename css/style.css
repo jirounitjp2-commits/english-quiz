@@ -211,6 +211,7 @@ body[data-grade="2"] .quiz-card, body[data-grade="2"] .stat-card { border-color:
 body[data-grade="3"] .quiz-card, body[data-grade="3"] .stat-card { border-color: #ffe3b8; box-shadow: 0 8px 0 #ffe3b8, 0 18px 36px #ffb4001a; }
 body[data-grade="2"] .progress-track > span { background: repeating-linear-gradient(45deg, #c7a6ff 0 10px, #d9c2ff 10px 20px); }
 body[data-grade="3"] .progress-track > span { background: repeating-linear-gradient(45deg, #ffb35c 0 10px, #ffcb8a 10px 20px); }
+.mascot-img { width: 80%; height: 80%; display: block; }
 body[data-grade="2"] .mascot { background: #f1e8ff; box-shadow: 0 0 0 8px #faf6ff, 0 0 0 10px #e8dcff; }
 body[data-grade="3"] .mascot { background: #fff1d6; box-shadow: 0 0 0 8px #fffaf2, 0 0 0 10px #ffe3b8; }
 .quiz-card { position: relative; }
