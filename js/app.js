@@ -4,6 +4,7 @@ import { createReviewQuestions } from "./reviewEngine.js";
 import { getLevel, getSettings, getStats, getWrongQuestions, recordAnswer, saveSettings, saveStats, saveWrongQuestions } from "./storage.js";
 import { speak, unlockSpeech } from "./speech.js";
 import { playEffect, unlockAudio } from "./sound.js";
+import { renderTextbook } from "./textbook.js";
 
 const $ = (selector) => document.querySelector(selector);
 const elements = {
@@ -39,6 +40,7 @@ const elements = {
   reviewCount: $("#review-count"),
   testButton: $("#device-test"),
   mascot: $(".mascot"),
+  textbookPanel: $("#textbook-panel"),
 };
 
 const state = {
@@ -82,9 +84,16 @@ function setMode(mode) {
     tab.classList.toggle("is-active", selected);
     tab.setAttribute("aria-selected", String(selected));
   });
-  elements.startPanel.hidden = false;
+  elements.textbookPanel.hidden = mode !== "textbook";
+  elements.startPanel.hidden = mode === "textbook";
   elements.questionPanel.hidden = true;
   elements.resultPanel.hidden = true;
+  if (mode === "textbook") {
+    elements.questionCount.textContent = "中1";
+    renderTextbook(elements.textbookPanel, state.grade, state.gradeData[1].grammar);
+    showMessage("");
+    return;
+  }
   elements.vocabModes.forEach((button) => {
     button.closest(".vocab-modes").hidden = mode !== "vocabulary";
   });

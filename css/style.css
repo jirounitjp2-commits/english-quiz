@@ -225,3 +225,21 @@ body[data-grade="3"] .mascot { background: #fff1d6; box-shadow: 0 0 0 8px #fffaf
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.mode-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: 20px; }
+.textbook-panel { padding-top: 24px; line-height: 1.7; overflow-wrap: anywhere; }
+.textbook-panel h3 { margin: 12px 0; font-size: 20px; }
+.textbook-panel h4 { margin: 0 0 12px; font-size: 16px; }
+.textbook-intro, .textbook-notice { font-size: 13px; }
+.textbook-notice { padding: 12px; border-radius: 14px; background: #fff6df; color: #705223; }
+.textbook-list { display: grid; gap: 10px; }
+.textbook-button, .textbook-back { min-height: 44px; padding: 10px 15px; border: 2px solid #ffd3e4; border-radius: 14px; background: #fff; color: #794363; cursor: pointer; font-weight: 700; }
+.textbook-list .textbook-button { width: 100%; text-align: left; }
+.textbook-back { font-size: 13px; }
+.textbook-section { margin: 24px 0; }
+.textbook-section > .textbook-button { margin: 0 8px 8px 0; }
+.textbook-card { margin: 0 0 10px; padding: 14px; border: 1px solid #ffe0ec; border-radius: 16px; background: #fff7fb; font-size: 14px; }
+.textbook-example p { margin: 3px 0; }
+.textbook-number, .textbook-progress { color: #a64b72; font-size: 12px; font-weight: 700; }
+.textbook-english, .textbook-question { font-size: 16px; font-weight: 700; }
+.textbook-error { color: #bd525a; }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "english-quiz-v18";
+const CACHE_NAME = "english-quiz-v19";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -11,6 +11,8 @@ const APP_SHELL = [
   "./js/speech.js",
   "./js/sound.js",
   "./js/animation.js",
+  "./js/textbook.js",
+  "./js/textbook-data.js",
   "./data/grammar.json",
   "./data/vocabulary.json",
   "./data/grammar2.json",

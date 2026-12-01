@@ -70,7 +70,7 @@
           <button class="grade-tab" type="button" data-grade="3" aria-pressed="false"><span aria-hidden="true">👑</span> 中3</button>
         </div>
 
-        <div class="mode-tabs" role="tablist" aria-label="クイズの種類">
+        <div class="mode-tabs" role="tablist" aria-label="学習モード">
           <button class="mode-tab is-active" type="button" role="tab" aria-selected="true" data-mode="grammar">
             <span aria-hidden="true">✍️</span> 文法
           </button>
@@ -80,9 +80,13 @@
           <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="review">
             <span aria-hidden="true">🔁</span> 復習 <span class="review-badge" id="review-count">0</span>
           </button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="textbook">
+            <span aria-hidden="true">📚</span> 参考書
+          </button>
         </div>
 
         <div class="quiz-content" id="quiz-content" aria-live="polite">
+          <div id="textbook-panel" class="textbook-panel" hidden></div>
           <div class="start-panel" id="start-panel">
             <div class="mascot" aria-hidden="true"><img src="./assets/cat.webp" alt="" class="mascot-img"></div>
             <h3 id="start-title">文法クイズ</h3>
