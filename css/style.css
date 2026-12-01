@@ -227,22 +227,33 @@ body[data-grade="3"] .mascot { background: #fff1d6; box-shadow: 0 0 0 8px #fffaf
 }
 
 .mode-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: 20px; }
-.textbook-panel { padding-top: 24px; line-height: 1.8; overflow-wrap: anywhere; }
-.textbook-panel h3 { margin: 14px 0; font-size: 21px; line-height: 1.4; }
-.textbook-panel h4 { margin: 0 0 12px; color: #75405f; font-size: 17px; }
-.textbook-intro, .textbook-notice { font-size: 14px; }
-.textbook-notice { padding: 14px; border-radius: 14px; background: #fff6df; color: #705223; }
-.textbook-list { display: grid; gap: 12px; }
-.textbook-button, .textbook-back { min-height: 44px; padding: 10px 15px; border: 2px solid #ffd3e4; border-radius: 14px; background: #fff; color: #794363; cursor: pointer; font-weight: 700; }
-.textbook-list .textbook-button { width: 100%; padding: 14px 16px; text-align: left; font-size: 16px; }
-.textbook-summary { display: block; margin-top: 3px; color: #70576a; font-size: 13px; font-weight: 400; }
-.textbook-back { font-size: 13px; }
-.textbook-section { margin: 24px 0; }
+.textbook-panel { padding-top: 24px; color: #30243c; line-height: 1.8; overflow-wrap: anywhere; }
+.textbook-panel h3 { margin: 16px 0; color: #51264f; font-size: 1.375rem; line-height: 1.4; }
+.textbook-panel h4 { margin: 0 0 14px; padding-left: 10px; border-left: 5px solid #a04378; color: #51264f; font-size: 1.125rem; line-height: 1.5; }
+.textbook-intro, .textbook-notice { font-size: 1rem; }
+.textbook-notice { padding: 14px; border: 1px solid #e6ca82; border-radius: 14px; background: #fff6dc; color: #594319; }
+.textbook-list { display: grid; gap: 14px; }
+.textbook-button, .textbook-back { min-height: 48px; padding: 11px 16px; border: 2px solid #bd6394; border-radius: 14px; background: #fff; color: #64254c; cursor: pointer; font-size: 1rem; font-weight: 700; }
+.textbook-button:hover, .textbook-back:hover { background: #fff0f7; }
+.textbook-panel button:focus-visible { outline: 3px solid #632e8f; outline-offset: 3px; }
+.textbook-list .textbook-button { width: 100%; padding: 15px 16px; text-align: left; font-size: 1.125rem; }
+.textbook-summary { display: block; margin-top: 4px; color: #4c4054; font-size: 1rem; font-weight: 400; }
+.textbook-back { font-size: 1rem; }
+.textbook-section { margin: 28px 0; }
 .textbook-section > .textbook-button { display: block; width: 100%; margin: 0 0 10px; text-align: left; }
-.textbook-card { margin: 0 0 10px; padding: 15px; border: 1px solid #ffd3e4; border-radius: 16px; background: #fff7fb; font-size: 15px; }
-.textbook-point { display: flex; align-items: flex-start; gap: 10px; }
+.textbook-card { margin: 0 0 12px; padding: 16px; border: 1px solid #e7bad2; border-radius: 16px; background: #fff7fb; color: #30243c; font-size: 1.0625rem; }
+.textbook-tips h4 { border-color: #9c6912; color: #60430d; }
+.textbook-tips .textbook-card { border-color: #e6ca82; background: #fff9e9; }
+.textbook-point { display: flex; align-items: flex-start; gap: 12px; }
 .textbook-point p { margin: 0; }
-.textbook-number { display: grid; flex: 0 0 26px; height: 26px; place-items: center; border-radius: 50%; background: #ffe0ec; color: #96385e; font-size: 13px; font-weight: 700; }
-.textbook-progress { color: #a64b72; font-size: 13px; font-weight: 700; }
-.textbook-question { font-size: 17px; font-weight: 700; }
-.textbook-error { color: #bd525a; }
+.textbook-number { display: grid; flex: 0 0 30px; height: 30px; place-items: center; border-radius: 50%; background: #f8d9e9; color: #74254f; font-size: .9375rem; font-weight: 700; }
+.textbook-tips .textbook-number { background: #f8e6b5; color: #60430d; }
+.textbook-progress { color: #76375a; font-size: 1rem; font-weight: 700; }
+.textbook-question { font-size: 1.125rem; font-weight: 700; }
+.textbook-panel .choice-button { color: #30243c; font-size: 1.0625rem; }
+.textbook-panel .answer-feedback { font-size: 1rem; }
+.textbook-panel .answer-feedback.is-correct { color: #155e43; }
+.textbook-panel .answer-feedback.is-wrong { color: #8c303d; }
+.textbook-panel .primary-button { background: #9d356b; color: #fff; font-size: 1rem; box-shadow: 0 5px 0 #74254f; }
+.textbook-panel .primary-button:hover:not(:disabled) { background: #842b5a; }
+.textbook-error { color: #8c303d; }

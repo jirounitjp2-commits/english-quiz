@@ -44,11 +44,11 @@ function showUnit(panel, unit, grammar) {
   panel.append(button("← 単元をえらび直す", () => renderTextbook(panel, 1, grammar), "textbook-back"));
   const title = heading(panel, unit.title);
   const sections = [
-    ["まずはここをおぼえよう", unit.points],
-    ["テストで気をつけよう", unit.tips],
+    ["まずはここをおぼえよう", unit.points, "textbook-points"],
+    ["テストで気をつけよう", unit.tips, "textbook-tips"],
   ];
-  sections.forEach(([label, items]) => {
-    const section = node("section", "textbook-section");
+  sections.forEach(([label, items, className]) => {
+    const section = node("section", `textbook-section ${className}`);
     section.append(node("h4", "", label));
     items.forEach((item, index) => {
       const card = node("div", "textbook-card textbook-point");
