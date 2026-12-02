@@ -23,17 +23,22 @@ function heading(panel, title) {
 
 export function renderTextbook(panel, grade, grammar) {
   panel.replaceChildren();
-  heading(panel, "参考書モード");
-  if (grade !== 1) {
-    panel.append(node("p", "", "参考書は中1向けです。中1を選んでね。"));
+  const units = textbookUnits.filter((unit) => unit.grade === grade);
+  heading(panel, `中学${grade}年の参考書`);
+  if (units.length === 0) {
+    panel.append(node("p", "", "この学年の参考書はまだありません。"));
     return;
   }
-  panel.append(node("p", "textbook-intro", "まずは知りたいことをえらぼう。ポイントを読んだら、問題にチャレンジ！"));
-  panel.append(node("p", "textbook-notice", "今は3つの単元を学べます。中1のほかの単元はまだありません。"));
+  panel.append(node("p", "textbook-intro", "気になるところから読んでみよう！ポイントを見たら、クイズに挑戦！"));
+  panel.append(node("p", "textbook-notice", `クイズにある${units.length}単元を掲載中。1つずつマスターしよう！`));
   const list = node("div", "textbook-list");
-  textbookUnits.forEach((unit) => {
-    const unitButton = button(unit.title, () => showUnit(panel, unit, grammar));
-    unitButton.append(node("span", "textbook-summary", unit.summary));
+  units.forEach((unit, index) => {
+    const unitButton = button("", () => showUnit(panel, unit, grammar));
+    unitButton.append(node("span", "textbook-unit-icon", unit.icon));
+    const text = node("span", "textbook-unit-text");
+    text.append(node("span", "textbook-unit-title", `${String(index + 1).padStart(2, "0")}　${unit.title}`));
+    text.append(node("span", "textbook-summary", unit.summary));
+    unitButton.append(text);
     list.append(unitButton);
   });
   panel.append(list);
@@ -41,7 +46,8 @@ export function renderTextbook(panel, grade, grammar) {
 
 function showUnit(panel, unit, grammar) {
   panel.replaceChildren();
-  panel.append(button("← 単元をえらび直す", () => renderTextbook(panel, 1, grammar), "textbook-back"));
+  panel.append(button("← 単元をえらび直す", () => renderTextbook(panel, unit.grade, grammar), "textbook-back"));
+  panel.append(node("p", "textbook-unit-label", `中学${unit.grade}年のレッスン`));
   const title = heading(panel, unit.title);
   const sections = [
     ["まずはここをおぼえよう", unit.points, "textbook-points"],
@@ -62,9 +68,11 @@ function showUnit(panel, unit, grammar) {
   const questions = grammar.filter((question) => question.unit === unit.quizUnit);
   const practice = node("section", "textbook-section");
   practice.append(node("h4", "", "問題にチャレンジ"));
-  practice.append(node("p", "textbook-intro", "まずは確認問題から！ 単元テストは、ちがう問題に挑戦できるよ。結果は成績や復習リストには記録されません。"));
-  practice.append(button(`確認問題（${Math.min(2, questions.length)}問）`, () => showTest(panel, unit, grammar, questions.slice(0, 2), "確認問題")));
-  practice.append(button(`単元テスト（${Math.max(0, questions.length - 2)}問）`, () => showTest(panel, unit, grammar, questions.slice(2), "単元テスト")));
+  const checkQuestions = questions.slice(0, Math.min(2, questions.length));
+  const testQuestions = questions.length > 2 ? questions.slice(2) : questions;
+  practice.append(node("p", "textbook-intro", "まずは確認問題！終わったら単元テストにも挑戦してみよう。結果は成績や復習リストには記録されないよ。"));
+  practice.append(button(`🌱 確認問題（${checkQuestions.length}問）`, () => showTest(panel, unit, grammar, checkQuestions, "確認問題")));
+  practice.append(button(`🏆 単元テスト（${testQuestions.length}問）`, () => showTest(panel, unit, grammar, testQuestions, "単元テスト")));
   panel.append(practice);
   title.focus();
 }
@@ -78,7 +86,7 @@ function showTest(panel, unit, grammar, questions, label) {
   let correct = 0;
   function render() {
     panel.replaceChildren();
-    panel.append(button("← 単元に戻る", () => showUnit(panel, unit, grammar), "textbook-back"));
+    panel.append(button("← 単元にもどる", () => showUnit(panel, unit, grammar), "textbook-back"));
     const title = heading(panel, `${unit.title}：${label}`);
     const question = questions[index];
     panel.append(node("p", "textbook-progress", `${index + 1} / ${questions.length}`));
@@ -93,7 +101,7 @@ function showTest(panel, unit, grammar, questions, label) {
         render();
       } else {
         panel.replaceChildren();
-        panel.append(button("← 単元に戻る", () => showUnit(panel, unit, grammar), "textbook-back"));
+        panel.append(button("← 単元にもどる", () => showUnit(panel, unit, grammar), "textbook-back"));
         const result = heading(panel, `${label}の結果`);
         panel.append(node("p", "textbook-card", `${questions.length}問中 ${correct}問正解！`));
         panel.append(button("もう一度挑戦", () => showTest(panel, unit, grammar, questions, label), "primary-button"));

@@ -236,7 +236,10 @@ body[data-grade="3"] .mascot { background: #fff1d6; box-shadow: 0 0 0 8px #fffaf
 .textbook-button, .textbook-back { min-height: 48px; padding: 11px 16px; border: 2px solid #bd6394; border-radius: 14px; background: #fff; color: #64254c; cursor: pointer; font-size: 1rem; font-weight: 700; }
 .textbook-button:hover, .textbook-back:hover { background: #fff0f7; }
 .textbook-panel button:focus-visible { outline: 3px solid #632e8f; outline-offset: 3px; }
-.textbook-list .textbook-button { width: 100%; padding: 15px 16px; text-align: left; font-size: 1.125rem; }
+.textbook-list .textbook-button { display: flex; width: 100%; align-items: center; gap: 12px; padding: 15px 16px; text-align: left; font-size: 1.125rem; }
+.textbook-unit-icon { display: grid; flex: 0 0 44px; height: 44px; place-items: center; border-radius: 14px; background: #ffe4ef; font-size: 1.5rem; }
+.textbook-unit-text { display: block; min-width: 0; flex: 1; }
+.textbook-unit-title { display: block; line-height: 1.5; }
 .textbook-summary { display: block; margin-top: 4px; color: #4c4054; font-size: 1rem; font-weight: 400; }
 .textbook-back { font-size: 1rem; }
 .textbook-section { margin: 28px 0; }
@@ -257,3 +260,7 @@ body[data-grade="3"] .mascot { background: #fff1d6; box-shadow: 0 0 0 8px #fffaf
 .textbook-panel .primary-button { background: #9d356b; color: #fff; font-size: 1rem; box-shadow: 0 5px 0 #74254f; }
 .textbook-panel .primary-button:hover:not(:disabled) { background: #842b5a; }
 .textbook-error { color: #8c303d; }
+body[data-grade="3"] .textbook-unit-icon { background: #fff0cc; }
+body[data-grade="3"] .textbook-points h4 { border-color: #9c6912; color: #60430d; }
+body[data-grade="3"] .textbook-points .textbook-card { border-color: #e6ca82; background: #fffaf0; }
+body[data-grade="3"] .textbook-points .textbook-number { background: #f8e6b5; color: #60430d; }

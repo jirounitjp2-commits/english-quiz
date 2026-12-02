@@ -5,6 +5,7 @@ import { getLevel, getSettings, getStats, getWrongQuestions, recordAnswer, saveS
 import { speak, unlockSpeech } from "./speech.js";
 import { playEffect, unlockAudio } from "./sound.js";
 import { renderTextbook } from "./textbook.js";
+import { textbookUnits } from "./textbook-data.js";
 
 const $ = (selector) => document.querySelector(selector);
 const elements = {
@@ -89,8 +90,8 @@ function setMode(mode) {
   elements.questionPanel.hidden = true;
   elements.resultPanel.hidden = true;
   if (mode === "textbook") {
-    elements.questionCount.textContent = "中1";
-    renderTextbook(elements.textbookPanel, state.grade, state.gradeData[1].grammar);
+    elements.questionCount.textContent = `${textbookUnits.filter((unit) => unit.grade === state.grade).length}単元`;
+    renderTextbook(elements.textbookPanel, state.grade, state.gradeData[state.grade].grammar);
     showMessage("");
     return;
   }
