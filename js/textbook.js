@@ -21,9 +21,10 @@ function heading(panel, title) {
   return element;
 }
 
-export function renderTextbook(panel, grade, grammar) {
+export function renderTextbook(panel, grade, grammar, onBack, onCorrect) {
   panel.replaceChildren();
   const units = textbookUnits.filter((unit) => unit.grade === grade);
+  panel.append(button("← 前の画面へ", onBack, "textbook-back"));
   heading(panel, `中学${grade}年の参考書`);
   if (units.length === 0) {
     panel.append(node("p", "", "この学年の参考書はまだありません。"));
@@ -33,7 +34,7 @@ export function renderTextbook(panel, grade, grammar) {
   panel.append(node("p", "textbook-notice", `クイズにある${units.length}単元を掲載中。1つずつマスターしよう！`));
   const list = node("div", "textbook-list");
   units.forEach((unit, index) => {
-    const unitButton = button("", () => showUnit(panel, unit, grammar));
+    const unitButton = button("", () => showUnit(panel, unit, grammar, onBack, onCorrect));
     unitButton.append(node("span", "textbook-unit-icon", unit.icon));
     const text = node("span", "textbook-unit-text");
     text.append(node("span", "textbook-unit-title", `${String(index + 1).padStart(2, "0")}　${unit.title}`));
@@ -44,9 +45,13 @@ export function renderTextbook(panel, grade, grammar) {
   panel.append(list);
 }
 
-function showUnit(panel, unit, grammar) {
+function showUnit(panel, unit, grammar, onBack, onCorrect) {
   panel.replaceChildren();
-  panel.append(button("← 単元をえらび直す", () => renderTextbook(panel, unit.grade, grammar), "textbook-back"));
+  panel.append(button(
+    "← 単元をえらび直す",
+    () => renderTextbook(panel, unit.grade, grammar, onBack, onCorrect),
+    "textbook-back",
+  ));
   panel.append(node("p", "textbook-unit-label", `中学${unit.grade}年のレッスン`));
   const title = heading(panel, unit.title);
   const sections = [
@@ -71,13 +76,13 @@ function showUnit(panel, unit, grammar) {
   const checkQuestions = questions.slice(0, Math.min(2, questions.length));
   const testQuestions = questions.length > 2 ? questions.slice(2) : questions;
   practice.append(node("p", "textbook-intro", "まずは確認問題！終わったら単元テストにも挑戦してみよう。結果は成績や復習リストには記録されないよ。"));
-  practice.append(button(`🌱 確認問題（${checkQuestions.length}問）`, () => showTest(panel, unit, grammar, checkQuestions, "確認問題")));
-  practice.append(button(`🏆 単元テスト（${testQuestions.length}問）`, () => showTest(panel, unit, grammar, testQuestions, "単元テスト")));
+  practice.append(button(`🌱 確認問題（${checkQuestions.length}問）`, () => showTest(panel, unit, grammar, checkQuestions, "確認問題", onBack, onCorrect)));
+  practice.append(button(`🏆 単元テスト（${testQuestions.length}問）`, () => showTest(panel, unit, grammar, testQuestions, "単元テスト", onBack, onCorrect)));
   panel.append(practice);
   title.focus();
 }
 
-function showTest(panel, unit, grammar, questions, label) {
+function showTest(panel, unit, grammar, questions, label, onBack, onCorrect) {
   if (!questions.length) {
     panel.append(node("p", "textbook-error", "問題データがありません。"));
     return;
@@ -86,7 +91,7 @@ function showTest(panel, unit, grammar, questions, label) {
   let correct = 0;
   function render() {
     panel.replaceChildren();
-    panel.append(button("← 単元にもどる", () => showUnit(panel, unit, grammar), "textbook-back"));
+    panel.append(button("← 単元にもどる", () => showUnit(panel, unit, grammar, onBack, onCorrect), "textbook-back"));
     const title = heading(panel, `${unit.title}：${label}`);
     const question = questions[index];
     panel.append(node("p", "textbook-progress", `${index + 1} / ${questions.length}`));
@@ -101,10 +106,10 @@ function showTest(panel, unit, grammar, questions, label) {
         render();
       } else {
         panel.replaceChildren();
-        panel.append(button("← 単元にもどる", () => showUnit(panel, unit, grammar), "textbook-back"));
+        panel.append(button("← 単元にもどる", () => showUnit(panel, unit, grammar, onBack, onCorrect), "textbook-back"));
         const result = heading(panel, `${label}の結果`);
         panel.append(node("p", "textbook-card", `${questions.length}問中 ${correct}問正解！`));
-        panel.append(button("もう一度挑戦", () => showTest(panel, unit, grammar, questions, label), "primary-button"));
+        panel.append(button("もう一度挑戦", () => showTest(panel, unit, grammar, questions, label, onBack, onCorrect), "primary-button"));
         result.focus();
       }
     }, "primary-button next-button");
@@ -112,7 +117,10 @@ function showTest(panel, unit, grammar, questions, label) {
     question.choices.forEach((choice, choiceIndex) => {
       const option = button(choice, () => {
         const isCorrect = choiceIndex === question.answer;
-        if (isCorrect) correct += 1;
+        if (isCorrect) {
+          correct += 1;
+          onCorrect();
+        }
         [...choices.children].forEach((item, i) => {
           item.disabled = true;
           if (i === question.answer) item.classList.add("show-correct");

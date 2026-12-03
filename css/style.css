@@ -264,3 +264,10 @@ body[data-grade="3"] .textbook-unit-icon { background: #fff0cc; }
 body[data-grade="3"] .textbook-points h4 { border-color: #9c6912; color: #60430d; }
 body[data-grade="3"] .textbook-points .textbook-card { border-color: #e6ca82; background: #fffaf0; }
 body[data-grade="3"] .textbook-points .textbook-number { background: #f8e6b5; color: #60430d; }
+.screen-back-button { align-self: flex-start; min-height: 44px; margin: 0 0 12px; padding: 8px 12px; border: 0; border-radius: 12px; background: transparent; color: #69415d; cursor: pointer; font-size: 13px; font-weight: 700; }
+.screen-back-button:hover:not(:disabled) { background: #fff0f7; }
+.screen-back-button:disabled { color: #a89da8; cursor: default; }
+.start-panel > .screen-back-button { width: 100%; text-align: left; }
+.question-panel > .screen-back-button { margin-bottom: 16px; }
+.result-panel > .screen-back-button { align-self: stretch; text-align: left; }
+.textbook-panel > .textbook-back:first-child { margin-bottom: 10px; }

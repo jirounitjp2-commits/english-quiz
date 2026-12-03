@@ -18,6 +18,9 @@ const elements = {
   startTitle: $("#start-title"),
   startDescription: $("#start-description"),
   startButton: $("#start-button"),
+  startBackButton: $("#start-back-button"),
+  questionBackButton: $("#question-back-button"),
+  resultBackButton: $("#result-back-button"),
   questionCount: $("#question-count"),
   questionText: $("#question-text"),
   questionHint: $("#question-hint"),
@@ -51,13 +54,16 @@ const state = {
   allVocabulary: [],
   grade: 1,
   mode: "grammar",
+  previousMode: null,
   vocabularyMode: "meaning",
   questions: [],
+  answers: [],
   questionIndex: 0,
   correctAnswers: 0,
   sessionXp: 0,
   settings: { sound: true },
   hasAnswered: false,
+  bonusAwarded: false,
 };
 
 function showMessage(message, isError = false) {
@@ -79,6 +85,7 @@ function updateStats() {
 }
 
 function setMode(mode) {
+  if (mode !== state.mode) state.previousMode = state.mode;
   state.mode = mode;
   elements.tabs.forEach((tab) => {
     const selected = tab.dataset.mode === mode;
@@ -91,7 +98,13 @@ function setMode(mode) {
   elements.resultPanel.hidden = true;
   if (mode === "textbook") {
     elements.questionCount.textContent = `${textbookUnits.filter((unit) => unit.grade === state.grade).length}単元`;
-    renderTextbook(elements.textbookPanel, state.grade, state.gradeData[state.grade].grammar);
+    renderTextbook(
+      elements.textbookPanel,
+      state.grade,
+      state.gradeData[state.grade].grammar,
+      () => setMode(state.previousMode || "grammar"),
+      () => { if (state.settings.sound) playEffect("correct"); },
+    );
     showMessage("");
     return;
   }
@@ -105,6 +118,7 @@ function setMode(mode) {
     review: ["まちがい復習", "まちがえた問題にもう一度チャレンジ！"],
   };
   [elements.startTitle.textContent, elements.startDescription.textContent] = descriptions[mode];
+  elements.startBackButton.disabled = !state.previousMode;
   const reviewLength = getWrongQuestions().length;
   elements.startButton.disabled = mode === "review" && reviewLength === 0;
   elements.startButton.replaceChildren();
@@ -158,8 +172,10 @@ function startQuiz() {
     return;
   }
   state.questionIndex = 0;
+  state.answers = Array(state.questions.length).fill(null);
   state.correctAnswers = 0;
   state.sessionXp = 0;
+  state.bonusAwarded = false;
   elements.startPanel.hidden = true;
   elements.resultPanel.hidden = true;
   elements.questionPanel.hidden = false;
@@ -168,7 +184,11 @@ function startQuiz() {
 
 function renderQuestion() {
   const question = state.questions[state.questionIndex];
-  state.hasAnswered = false;
+  const previousAnswer = state.answers[state.questionIndex];
+  state.hasAnswered = Boolean(previousAnswer);
+  elements.questionBackButton.textContent = state.questionIndex > 0
+    ? "← 前の問題へ"
+    : "← クイズメニューへ";
   elements.progressLabel.textContent = `${state.questionIndex + 1} / ${state.questions.length}`;
   elements.questionKicker.textContent = `QUESTION ${String(state.questionIndex + 1).padStart(2, "0")}`;
   elements.unitLabel.textContent = question.kind === "grammar"
@@ -196,11 +216,59 @@ function renderQuestion() {
     text.className = "choice-text";
     text.textContent = choice;
     button.append(letter, text);
-    button.addEventListener("click", () => submitAnswer(choice, button));
+    if (previousAnswer) {
+      button.disabled = true;
+      if (choice === previousAnswer.answer) {
+        button.classList.add(previousAnswer.correct ? "is-correct" : "is-wrong");
+      }
+      if (choice === question.answer) button.classList.add("show-correct");
+    } else {
+      button.addEventListener("click", () => submitAnswer(choice, button));
+    }
     elements.choices.append(button);
   });
 
+  if (previousAnswer) {
+    renderAnswerFeedback(question, previousAnswer.answer, previousAnswer.correct, previousAnswer.leveledUp);
+    elements.nextButton.hidden = false;
+    elements.nextButton.textContent = state.questionIndex + 1 === state.questions.length
+      ? "結果を見る →"
+      : "次の問題へ →";
+  }
+
   if (question.unit === "listening" && state.settings.sound) playQuestionAudio();
+}
+
+function renderAnswerFeedback(question, answer, correct, leveledUp = false) {
+  elements.feedback.hidden = false;
+  elements.feedback.className = `answer-feedback ${correct ? "is-correct" : "is-wrong"}`;
+  const feedbackTitle = document.createElement("strong");
+  feedbackTitle.textContent = correct ? "🎉 正解！すばらしい！" : "😢 おしい！もう一度おぼえよう";
+  elements.feedback.replaceChildren(feedbackTitle);
+  if (!correct) {
+    const answerLine = document.createElement("span");
+    answerLine.className = "feedback-answer";
+    answerLine.textContent = `あなたの答え：${answer}　→　正解：${question.answer}`;
+    elements.feedback.append(answerLine);
+  }
+  if (question.explanation) {
+    const explanation = document.createElement("span");
+    explanation.className = "feedback-explanation";
+    explanation.textContent = `💡 ${question.explanation}`;
+    elements.feedback.append(explanation);
+  }
+  if (question.example) {
+    const example = document.createElement("span");
+    example.className = "feedback-example";
+    example.textContent = `📝 例文：${question.example}`;
+    elements.feedback.append(example);
+  }
+  if (leveledUp) {
+    const levelUp = document.createElement("span");
+    levelUp.className = "level-up";
+    levelUp.textContent = "⭐ レベルアップ！";
+    elements.feedback.append(levelUp);
+  }
 }
 
 function playQuestionAudio() {
@@ -221,6 +289,11 @@ function submitAnswer(answer, selectedButton) {
 
   try {
     const result = recordAnswer(correct, isReview);
+    state.answers[state.questionIndex] = {
+      answer,
+      correct,
+      leveledUp: result.leveledUp,
+    };
     state.sessionXp += correct ? (isReview ? 15 : 10) : 0;
     const wrongIds = getWrongQuestions();
     saveWrongQuestions(correct
@@ -243,35 +316,7 @@ function submitAnswer(answer, selectedButton) {
       if (button.dataset.answer === question.answer) button.classList.add("show-correct");
     });
 
-    elements.feedback.hidden = false;
-    elements.feedback.className = `answer-feedback ${correct ? "is-correct" : "is-wrong"}`;
-    const feedbackTitle = document.createElement("strong");
-    feedbackTitle.textContent = correct ? "🎉 正解！すばらしい！" : "😢 おしい！もう一度おぼえよう";
-    elements.feedback.replaceChildren(feedbackTitle);
-    if (!correct) {
-      const answerLine = document.createElement("span");
-      answerLine.className = "feedback-answer";
-      answerLine.textContent = `あなたの答え：${answer}　→　正解：${question.answer}`;
-      elements.feedback.append(answerLine);
-    }
-    if (question.explanation) {
-      const explanation = document.createElement("span");
-      explanation.className = "feedback-explanation";
-      explanation.textContent = `💡 ${question.explanation}`;
-      elements.feedback.append(explanation);
-    }
-    if (question.example) {
-      const example = document.createElement("span");
-      example.className = "feedback-example";
-      example.textContent = `📝 例文：${question.example}`;
-      elements.feedback.append(example);
-    }
-    if (correct && result.leveledUp) {
-      const levelUp = document.createElement("span");
-      levelUp.className = "level-up";
-      levelUp.textContent = "⭐ レベルアップ！";
-      elements.feedback.append(levelUp);
-    }
+    renderAnswerFeedback(question, answer, correct, result.leveledUp);
     elements.nextButton.hidden = false;
     elements.nextButton.textContent = state.questionIndex + 1 === state.questions.length
       ? "結果を見る →"
@@ -315,12 +360,13 @@ function runDeviceTest() {
 function showResults() {
   const perfect = state.correctAnswers === state.questions.length;
   let bonus = 0;
-  if (perfect && state.questions.length > 0) {
+  if (perfect && state.questions.length > 0 && !state.bonusAwarded) {
     try {
       const stats = getStats();
       stats.xp += 50;
       saveStats(stats);
       bonus = 50;
+      state.bonusAwarded = true;
       updateStats();
     } catch (error) {
       showMessage(`ボーナスXPを保存できませんでした: ${error.message}`, true);
@@ -344,8 +390,24 @@ function nextQuestion() {
     showResults();
     return;
   }
+
   state.questionIndex += 1;
   renderQuestion();
+}
+
+function goBackFromQuestion() {
+  if (state.questionIndex > 0) {
+    state.questionIndex -= 1;
+    renderQuestion();
+    return;
+  }
+  elements.questionPanel.hidden = true;
+  elements.startPanel.hidden = false;
+}
+
+function goBackFromResults() {
+  elements.resultPanel.hidden = true;
+  elements.questionPanel.hidden = false;
 }
 
 async function initialize() {
@@ -373,6 +435,11 @@ async function initialize() {
     setGrade(1);
     elements.gradeTabs.forEach((tab) => tab.addEventListener("click", () => setGrade(Number(tab.dataset.grade))));
     elements.startButton.addEventListener("click", startQuiz);
+    elements.startBackButton.addEventListener("click", () => {
+      if (state.previousMode) setMode(state.previousMode);
+    });
+    elements.questionBackButton.addEventListener("click", goBackFromQuestion);
+    elements.resultBackButton.addEventListener("click", goBackFromResults);
     elements.nextButton.addEventListener("click", nextQuestion);
     elements.againButton.addEventListener("click", () => {
       elements.resultPanel.hidden = true;

@@ -88,6 +88,7 @@
         <div class="quiz-content" id="quiz-content" aria-live="polite">
           <div id="textbook-panel" class="textbook-panel" hidden></div>
           <div class="start-panel" id="start-panel">
+            <button type="button" class="screen-back-button" id="start-back-button" disabled>← 前の画面へ</button>
             <div class="mascot" aria-hidden="true"><img src="./assets/cat.webp" alt="" class="mascot-img"></div>
             <h3 id="start-title">文法クイズ</h3>
             <p id="start-description">中学1年生の英文法にチャレンジしよう！</p>
@@ -103,6 +104,7 @@
           </div>
 
           <div class="question-panel" id="question-panel" hidden>
+            <button type="button" class="screen-back-button" id="question-back-button">← クイズメニューへ</button>
             <div class="progress-meta">
               <span id="unit-label">文法</span>
               <span id="progress-label">1 / 10</span>
@@ -126,6 +128,7 @@
           </div>
 
           <div class="result-panel" id="result-panel" hidden>
+            <button type="button" class="screen-back-button" id="result-back-button">← 最後の問題へ</button>
             <div class="result-emoji" id="result-emoji" aria-hidden="true">🎉</div>
             <p class="eyebrow">クイズ終了</p>
             <h3 id="result-title">よくがんばったね！</h3>
