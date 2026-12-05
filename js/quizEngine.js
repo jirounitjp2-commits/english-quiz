@@ -9,22 +9,64 @@ export function shuffle(items) {
   return shuffled;
 }
 
+function getEditDistance(left, right) {
+  const previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let leftIndex = 1; leftIndex <= left.length; leftIndex += 1) {
+    const current = [leftIndex];
+    for (let rightIndex = 1; rightIndex <= right.length; rightIndex += 1) {
+      current[rightIndex] = Math.min(
+        current[rightIndex - 1] + 1,
+        previous[rightIndex] + 1,
+        previous[rightIndex - 1] + (left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1),
+      );
+    }
+    previous.splice(0, previous.length, ...current);
+  }
+  return previous[right.length];
+}
+
+function getListeningDistractors(word, words) {
+  const normalizeReading = (reading) => reading.replace(/[\s・]/g, "");
+  const correctReading = normalizeReading(word.reading || word.word);
+  return shuffle(words)
+    .filter((candidate) => candidate.id !== word.id)
+    .map((candidate) => ({
+      answer: candidate.word,
+      reading: normalizeReading(candidate.reading || candidate.word),
+    }))
+    .filter((candidate) => candidate.reading !== correctReading)
+    .map((candidate) => ({
+      answer: candidate.answer,
+      distance: getEditDistance(correctReading, candidate.reading)
+        / Math.max(correctReading.length, candidate.reading.length, 1),
+    }))
+    .sort((left, right) => left.distance - right.distance)
+    .slice(0, 3)
+    .map((candidate) => candidate.answer);
+}
+
 export function createVocabularyQuestions(words, mode) {
   const definitions = {
     meaning: { prompt: (word) => word.word, answer: (word) => word.meaning, hint: "この英単語の意味は？" },
     reading: { prompt: (word) => word.word, answer: (word) => word.reading, hint: "この英単語の読み方は？" },
     spelling: { prompt: (word) => word.meaning, answer: (word) => word.word, hint: "英語でどう書くかな？" },
-    listening: { prompt: (word) => word.word, answer: (word) => word.word, hint: "聞こえた単語を選んでね" },
+    listening: {
+      prompt: () => "音声を聞いて、聞こえた単語を選ぼう",
+      answer: (word) => word.word,
+      hint: "ボタンを押すともう一度聞けるよ",
+    },
   };
   const definition = definitions[mode];
   if (!definition) throw new Error(`Unknown vocabulary mode: ${mode}`);
 
   return words.map((word) => {
     const correct = definition.answer(word);
-    const distractors = shuffle(words.filter((candidate) => candidate.id !== word.id))
-      .map(definition.answer)
-      .filter((answer, index, answers) => answer !== correct && answers.indexOf(answer) === index)
-      .slice(0, 3);
+    const distractors = mode === "listening"
+      ? getListeningDistractors(word, words)
+      : shuffle(words.filter((candidate) => candidate.id !== word.id))
+        .map(definition.answer)
+        .filter((answer, index, answers) => answer !== correct && answers.indexOf(answer) === index)
+        .slice(0, 3);
     return {
       id: `vocabulary:${mode}:${word.id}`,
       kind: "vocabulary",

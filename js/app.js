@@ -252,6 +252,10 @@ function renderQuestion() {
   elements.feedback.hidden = true;
   elements.nextButton.hidden = true;
   elements.speakButton.hidden = !question.speechText;
+  elements.speakButton.setAttribute(
+    "aria-label",
+    question.unit === "listening" ? "単語をもう一度聞く" : "問題を読み上げる",
+  );
 
   question.choices.forEach((choice, index) => {
     const button = document.createElement("button");
