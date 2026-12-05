@@ -4,6 +4,7 @@ const KEYS = {
   settings: "settings",
   questionProgress: "questionProgress",
   gradePuzzleProgress: "gradePuzzleProgress",
+  textbookProgress: "textbookProgress",
 };
 
 const EMPTY_STATS = {
@@ -142,6 +143,24 @@ export function startNextGradePuzzleRound(grade) {
     .filter((scope) => scope.startsWith(scopePrefix))
     .forEach((scope) => { delete questionProgress[scope]; });
   storage.setItem(KEYS.questionProgress, JSON.stringify(questionProgress));
+}
+
+export function getTextbookMasteredUnitIds(grade) {
+  const progress = read(KEYS.textbookProgress, {});
+  const ids = progress && typeof progress === "object" && !Array.isArray(progress)
+    ? progress[String(grade)]
+    : null;
+  return Array.isArray(ids) ? ids.filter((id) => typeof id === "string") : [];
+}
+
+export function setTextbookUnitMastered(grade, unitId, mastered) {
+  const progress = read(KEYS.textbookProgress, {});
+  const store = progress && typeof progress === "object" && !Array.isArray(progress) ? progress : {};
+  const ids = new Set(getTextbookMasteredUnitIds(grade));
+  if (mastered) ids.add(unitId);
+  else ids.delete(unitId);
+  store[String(grade)] = [...ids];
+  storage.setItem(KEYS.textbookProgress, JSON.stringify(store));
 }
 
 export function getLevel(xp) {

@@ -1,4 +1,5 @@
 import { textbookUnits } from "./textbook-data.js";
+import { getTextbookMasteredUnitIds, setTextbookUnitMastered } from "./storage.js";
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -31,18 +32,73 @@ export function renderTextbook(panel, grade, grammar, onBack, onCorrect) {
     return;
   }
   panel.append(node("p", "textbook-intro", "気になるところから読んでみよう！ポイントを見たら、クイズに挑戦！"));
-  panel.append(node("p", "textbook-notice", `クイズにある${units.length}単元を掲載中。1つずつマスターしよう！`));
+  const validUnitIds = new Set(units.map((unit) => unit.id));
+  const masteredIds = new Set(getTextbookMasteredUnitIds(grade).filter((id) => validUnitIds.has(id)));
+  const progress = node("section", "textbook-progress-summary");
+  progress.setAttribute("aria-label", "参考書の学習状況");
+  const progressLabel = node("p", "textbook-progress-label", `${masteredIds.size} / ${units.length} 単元を覚えた`);
+  const progressBar = node("progress", "textbook-progress-bar");
+  progressBar.max = units.length;
+  progressBar.value = masteredIds.size;
+  progressBar.setAttribute("aria-label", "覚えた単元数");
+  progress.append(progressLabel, progressBar);
+  panel.append(progress);
+  const search = node("input", "textbook-search");
+  search.type = "search";
+  search.placeholder = "単元名やキーワードで検索";
+  search.setAttribute("aria-label", "参考書の単元を検索");
+  panel.append(search);
+  const filters = node("div", "textbook-filters");
+  filters.setAttribute("role", "group");
+  filters.setAttribute("aria-label", "単元の表示条件");
   const list = node("div", "textbook-list");
-  units.forEach((unit, index) => {
-    const unitButton = button("", () => showUnit(panel, unit, grammar, onBack, onCorrect));
-    unitButton.append(node("span", "textbook-unit-icon", unit.icon));
-    const text = node("span", "textbook-unit-text");
-    text.append(node("span", "textbook-unit-title", `${String(index + 1).padStart(2, "0")}　${unit.title}`));
-    text.append(node("span", "textbook-summary", unit.summary));
-    unitButton.append(text);
-    list.append(unitButton);
+  let filter = "all";
+  const filterButtons = [
+    ["all", "すべて"],
+    ["unmastered", "これから"],
+    ["mastered", "覚えた"],
+  ].map(([value, label]) => {
+    const filterButton = button(label, () => {
+      filter = value;
+      filterButtons.forEach(([buttonValue, element]) => {
+        element.setAttribute("aria-pressed", String(buttonValue === filter));
+      });
+      updateList();
+    }, "textbook-filter");
+    filterButton.setAttribute("aria-pressed", String(value === filter));
+    return [value, filterButton];
   });
-  panel.append(list);
+  filters.append(...filterButtons.map(([, element]) => element));
+  panel.append(filters, list);
+
+  function updateList() {
+    const query = search.value.trim().toLocaleLowerCase();
+    const visibleUnits = units.filter((unit) => {
+      const isMastered = masteredIds.has(unit.id);
+      const matchesFilter = filter === "all"
+        || (filter === "mastered" ? isMastered : !isMastered);
+      const matchesQuery = `${unit.title} ${unit.summary}`.toLocaleLowerCase().includes(query);
+      return matchesFilter && matchesQuery;
+    });
+    const items = visibleUnits.map((unit) => {
+      const index = units.indexOf(unit);
+      const unitButton = button("", () => showUnit(panel, unit, grammar, onBack, onCorrect));
+      unitButton.append(node("span", "textbook-unit-icon", unit.icon));
+      const text = node("span", "textbook-unit-text");
+      text.append(node("span", "textbook-unit-title", `${String(index + 1).padStart(2, "0")}　${unit.title}`));
+      text.append(node("span", "textbook-summary", unit.summary));
+      if (masteredIds.has(unit.id)) {
+        text.append(node("span", "textbook-mastered-badge", "✓ 覚えた"));
+      }
+      unitButton.append(text);
+      return unitButton;
+    });
+    list.replaceChildren(...items);
+    if (!items.length) list.append(node("p", "textbook-empty", "見つかる単元がありません。検索や表示条件を変えてみてね。"));
+  }
+
+  search.addEventListener("input", updateList);
+  updateList();
 }
 
 function showUnit(panel, unit, grammar, onBack, onCorrect) {
@@ -54,6 +110,33 @@ function showUnit(panel, unit, grammar, onBack, onCorrect) {
   ));
   panel.append(node("p", "textbook-unit-label", `中学${unit.grade}年のレッスン`));
   const title = heading(panel, unit.title);
+  const takeaway = node("div", "textbook-takeaway");
+  takeaway.append(node("strong", "", "今日の一言"), node("p", "", unit.summary));
+  panel.append(takeaway);
+  const isMastered = getTextbookMasteredUnitIds(unit.grade).includes(unit.id);
+  const masteryStatus = node("p", "textbook-mastery-status");
+  masteryStatus.setAttribute("role", "status");
+  masteryStatus.textContent = isMastered
+    ? "この単元は「覚えた」に記録されています。"
+    : "何も見ずに説明できたら、「覚えた」にしよう。";
+  const masteryButton = button(
+    isMastered ? "✓ 覚えた（タップで取り消す）" : "□ 覚えた！",
+    () => {
+      const nextMastered = masteryButton.getAttribute("aria-pressed") !== "true";
+      setTextbookUnitMastered(unit.grade, unit.id, nextMastered);
+      masteryButton.setAttribute("aria-pressed", String(nextMastered));
+      masteryButton.textContent = nextMastered ? "✓ 覚えた（タップで取り消す）" : "□ 覚えた！";
+      masteryButton.classList.toggle("is-mastered", nextMastered);
+      masteryStatus.textContent = nextMastered
+        ? "覚えた単元に記録しました。"
+        : "記録を取り消しました。";
+    },
+    "textbook-mastery-button",
+  );
+  masteryButton.setAttribute("aria-pressed", String(isMastered));
+  masteryButton.classList.toggle("is-mastered", isMastered);
+  panel.append(masteryButton, masteryStatus);
+  panel.append(node("p", "textbook-recall-instruction", "覚えるコツ：まず頭の中で答えを思い出してから、カードをタップして確認しよう。"));
   const sections = [
     ["まずはここをおぼえよう", unit.points, "textbook-points"],
     ["テストで気をつけよう", unit.tips, "textbook-tips"],
@@ -62,10 +145,15 @@ function showUnit(panel, unit, grammar, onBack, onCorrect) {
     const section = node("section", `textbook-section ${className}`);
     section.append(node("h4", "", label));
     items.forEach((item, index) => {
-      const card = node("div", "textbook-card textbook-point");
+      const card = node("details", "textbook-card textbook-point");
+      const prompt = node("summary", "textbook-point-prompt");
       const number = node("span", "textbook-number", String(index + 1));
       number.setAttribute("aria-hidden", "true");
-      card.append(number, node("p", "", item));
+      prompt.append(number, node("span", "", `ポイント ${index + 1} を思い出す`));
+      card.append(prompt);
+      const answer = node("div", "textbook-point-answer");
+      answer.append(node("p", "", item));
+      card.append(answer);
       section.append(card);
     });
     panel.append(section);

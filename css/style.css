@@ -282,6 +282,14 @@ body[data-grade="3"] .mascot { background: #fff1d6; box-shadow: 0 0 0 8px #fffaf
 .textbook-panel h4 { margin: 0 0 14px; padding-left: 10px; border-left: 5px solid #a04378; color: #51264f; font-size: 1.125rem; line-height: 1.5; }
 .textbook-intro, .textbook-notice { font-size: 1rem; }
 .textbook-notice { padding: 14px; border: 1px solid #e6ca82; border-radius: 14px; background: #fff6dc; color: #594319; }
+.textbook-progress-summary { margin: 18px 0; padding: 14px; border: 1px solid #e7bad2; border-radius: 16px; background: #fff7fb; }
+.textbook-progress-label { margin: 0 0 8px; color: #64254c; font-weight: 700; }
+.textbook-progress-bar { display: block; width: 100%; height: 12px; accent-color: #a04378; }
+.textbook-search { width: 100%; min-height: 48px; margin: 0 0 12px; padding: 10px 14px; border: 2px solid #d9b2ca; border-radius: 14px; background: #fff; color: #30243c; font: inherit; }
+.textbook-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.textbook-filter { min-height: 42px; padding: 8px 14px; border: 1px solid #bd6394; border-radius: 999px; background: #fff; color: #64254c; cursor: pointer; font: inherit; font-weight: 700; }
+.textbook-filter[aria-pressed="true"] { background: #74254f; color: #fff; }
+.textbook-empty { padding: 16px; border-radius: 14px; background: #fff7fb; color: #4c4054; }
 .textbook-list { display: grid; gap: 14px; }
 .textbook-button, .textbook-back { min-height: 48px; padding: 11px 16px; border: 2px solid #bd6394; border-radius: 14px; background: #fff; color: #64254c; cursor: pointer; font-size: 1rem; font-weight: 700; }
 .textbook-button:hover, .textbook-back:hover { background: #fff0f7; }
@@ -291,14 +299,27 @@ body[data-grade="3"] .mascot { background: #fff1d6; box-shadow: 0 0 0 8px #fffaf
 .textbook-unit-text { display: block; min-width: 0; flex: 1; }
 .textbook-unit-title { display: block; line-height: 1.5; }
 .textbook-summary { display: block; margin-top: 4px; color: #4c4054; font-size: 1rem; font-weight: 400; }
+.textbook-mastered-badge { display: inline-block; margin-top: 7px; padding: 2px 9px; border-radius: 999px; background: #e4f4e9; color: #155e43; font-size: .875rem; font-weight: 700; }
 .textbook-back { font-size: 1rem; }
 .textbook-section { margin: 28px 0; }
 .textbook-section > .textbook-button { display: block; width: 100%; margin: 0 0 10px; text-align: left; }
 .textbook-card { margin: 0 0 12px; padding: 16px; border: 1px solid #e7bad2; border-radius: 16px; background: #fff7fb; color: #30243c; font-size: 1.0625rem; }
+.textbook-takeaway { margin: 20px 0; padding: 16px; border-left: 5px solid #a04378; border-radius: 14px; background: #fff0f7; color: #51264f; }
+.textbook-takeaway strong { font-size: .9375rem; }
+.textbook-takeaway p { margin: 4px 0 0; font-size: 1.125rem; font-weight: 700; }
+.textbook-mastery-button { width: 100%; min-height: 48px; margin: 0 0 4px; padding: 10px 14px; border: 2px solid #34845f; border-radius: 14px; background: #fff; color: #155e43; cursor: pointer; font: inherit; font-weight: 700; }
+.textbook-mastery-button.is-mastered { background: #e4f4e9; }
+.textbook-mastery-status { min-height: 1.8em; margin: 4px 0 16px; color: #155e43; font-size: .9375rem; }
+.textbook-recall-instruction { padding: 12px 14px; border-radius: 12px; background: #f3edff; color: #49356d; }
 .textbook-tips h4 { border-color: #9c6912; color: #60430d; }
 .textbook-tips .textbook-card { border-color: #e6ca82; background: #fff9e9; }
-.textbook-point { display: flex; align-items: flex-start; gap: 12px; }
-.textbook-point p { margin: 0; }
+.textbook-point { padding: 0; overflow: hidden; }
+.textbook-point-prompt { display: flex; min-height: 54px; align-items: center; gap: 12px; padding: 10px 14px; color: #51264f; cursor: pointer; font-weight: 700; list-style: none; }
+.textbook-point-prompt::-webkit-details-marker { display: none; }
+.textbook-point-prompt::after { margin-left: auto; color: #74254f; content: "+"; font-size: 1.375rem; }
+.textbook-point[open] > .textbook-point-prompt::after { content: "−"; }
+.textbook-point-answer { padding: 0 16px 14px 56px; }
+.textbook-point-answer p { margin: 0; }
 .textbook-number { display: grid; flex: 0 0 30px; height: 30px; place-items: center; border-radius: 50%; background: #f8d9e9; color: #74254f; font-size: .9375rem; font-weight: 700; }
 .textbook-tips .textbook-number { background: #f8e6b5; color: #60430d; }
 .textbook-progress { color: #76375a; font-size: 1rem; font-weight: 700; }
