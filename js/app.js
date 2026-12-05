@@ -4,22 +4,24 @@ import {
   checkAnswer,
   createGrammarQuestions,
   createQuiz,
-  createQuizFromUnseen,
   createVocabularyQuestions,
 } from "./quizEngine.js";
 import { createReviewQuestions } from "./reviewEngine.js";
 import {
   getLevel,
+  getGradePuzzleProgress,
   getSeenQuestionIds,
-  getSeenQuestionIdsForGrade,
   getSettings,
   getStats,
   getWrongQuestions,
+  markQuestionMastered,
   markQuestionSeen,
   recordAnswer,
+  resetSeenQuestionIds,
   saveSettings,
   saveStats,
   saveWrongQuestions,
+  startNextGradePuzzleRound,
 } from "./storage.js";
 import { speak, unlockSpeech } from "./speech.js";
 import { playEffect, unlockAudio } from "./sound.js";
@@ -29,6 +31,12 @@ import { textbookUnits } from "./textbook-data.js";
 const $ = (selector) => document.querySelector(selector);
 const WALLPAPER_LEVELS = [2, 3, 4, 5, 10];
 const VOCABULARY_MODES = ["meaning", "reading", "spelling", "listening"];
+const PUZZLE_PIECE_COUNT = 6;
+const GRADE_PUZZLE_IMAGES = {
+  1: ["grade-1-puzzle-round-1.webp", "grade-1-puzzle-round-2.webp"],
+  2: ["grade-2-puzzle-round-1.webp", "grade-2-puzzle-round-2.webp"],
+  3: ["grade-3-puzzle-round-1.webp", "grade-3-puzzle-round-2.webp"],
+};
 const elements = {
   tabs: [...document.querySelectorAll(".mode-tab")],
   gradeTabs: [...document.querySelectorAll(".grade-tab")],
@@ -72,10 +80,15 @@ const elements = {
   wallpaperDialog: $("#wallpaper-dialog"),
   wallpaperDialogClose: $("#wallpaper-dialog-close"),
   wallpaperGrid: $("#wallpaper-grid"),
+  gradeProgressOpen: $("#grade-progress-open"),
+  gradeProgressDialog: $("#grade-progress-dialog"),
+  gradeProgressClose: $("#grade-progress-close"),
   gradeProgressLabel: $("#grade-progress-label"),
   gradeProgressCount: $("#grade-progress-count"),
   gradeProgressPercent: $("#grade-progress-percent"),
   gradePuzzle: $("#grade-puzzle"),
+  gradeProgressStatus: $("#grade-progress-status"),
+  nextPuzzleRoundButton: $("#next-puzzle-round-button"),
 };
 
 const state = {
@@ -123,34 +136,64 @@ function getGradeQuestionIds(grade) {
   const gradeData = state.gradeData[grade];
   return [
     ...gradeData.grammar.map((question) => `grammar:${question.id}`),
-    ...VOCABULARY_MODES.flatMap((mode) =>
-      gradeData.vocabulary.map((word) => `vocabulary:${mode}:${word.id}`)),
+    ...gradeData.vocabulary.map((word) => `vocabulary:${word.id}`),
   ];
 }
 
-function updateGradeProgress() {
-  const questionIds = getGradeQuestionIds(state.grade);
-  const questionIdSet = new Set(questionIds);
-  const completed = getSeenQuestionIdsForGrade(state.grade)
-    .filter((questionId) => questionIdSet.has(questionId)).length;
-  const percent = questionIds.length ? (completed / questionIds.length) * 100 : 0;
-  const filledPieces = completed ? Math.ceil(percent / 10) : 0;
+function getGradePuzzleStatus(grade) {
+  const questionIds = getGradeQuestionIds(grade);
+  const progress = getGradePuzzleProgress(grade);
+  const masteredIds = new Set(progress.masteredIds);
+  const completed = questionIds.filter((questionId) => masteredIds.has(questionId)).length;
+  return {
+    questionIds,
+    completed,
+    round: progress.round,
+    isComplete: questionIds.length > 0 && completed === questionIds.length,
+  };
+}
 
-  elements.gradeProgressLabel.textContent = `中学${state.grade}年生のパズル`;
+function isGradePuzzleComplete(grade) {
+  return getGradePuzzleStatus(grade).isComplete;
+}
+
+function updateGradeProgress() {
+  const { questionIds, completed, round, isComplete } = getGradePuzzleStatus(state.grade);
+  const percent = questionIds.length ? (completed / questionIds.length) * 100 : 0;
+  const filledPieces = Math.floor((percent / 100) * PUZZLE_PIECE_COUNT);
+  const puzzleImages = GRADE_PUZZLE_IMAGES[state.grade];
+  const imageRound = ((round - 1) % puzzleImages.length) + 1;
+
+  elements.gradeProgressLabel.textContent = `中学${state.grade}年生のパズル（${round}周目）`;
   elements.gradeProgressCount.textContent = `${completed} / ${questionIds.length}問`;
-  elements.gradeProgressPercent.textContent = `${Math.floor(percent)}% 挑戦済み`;
+  elements.gradeProgressPercent.textContent = `${Math.floor(percent)}% 正解済み`;
+  elements.gradePuzzle.dataset.grade = String(state.grade);
+  elements.gradePuzzle.dataset.round = String(imageRound);
   elements.gradePuzzle.setAttribute("aria-valuenow", String(Math.floor(percent)));
   elements.gradePuzzle.setAttribute(
     "aria-valuetext",
-    `中学${state.grade}年生、${completed} / ${questionIds.length}問、${Math.floor(percent)}% 挑戦済み`,
+    `中学${state.grade}年生の${round}周目、${completed} / ${questionIds.length}問正解`,
   );
-  elements.gradePuzzle.replaceChildren(...Array.from({ length: 10 }, (_, index) => {
+  elements.gradePuzzle.replaceChildren(...Array.from({ length: PUZZLE_PIECE_COUNT }, (_, index) => {
     const piece = document.createElement("span");
     piece.className = "puzzle-piece";
     piece.setAttribute("aria-hidden", "true");
     if (index < filledPieces) piece.classList.add("is-filled");
     return piece;
   }));
+  elements.gradeProgressStatus.textContent = isComplete
+    ? `🎉 ${round}周目クリア！画像が完成しました`
+    : `あと ${questionIds.length - completed}問 正解すると完成`;
+  elements.nextPuzzleRoundButton.hidden = !isComplete;
+  elements.nextPuzzleRoundButton.disabled = !isComplete
+    || !elements.questionPanel.hidden
+    || !elements.resultPanel.hidden;
+  elements.nextPuzzleRoundButton.textContent = `${round + 1}周目にチャレンジ`;
+}
+
+function openGradeProgress() {
+  updateGradeProgress();
+  elements.gradeProgressDialog.showModal();
 }
 
 function openWallpaperCollection() {
@@ -201,6 +244,7 @@ function setMode(mode) {
   elements.startPanel.hidden = mode === "textbook";
   elements.questionPanel.hidden = true;
   elements.resultPanel.hidden = true;
+  updateGradeProgress();
   if (mode === "textbook") {
     elements.questionCount.textContent = `${textbookUnits.filter((unit) => unit.grade === state.grade).length}単元`;
     renderTextbook(
@@ -225,12 +269,19 @@ function setMode(mode) {
   [elements.startTitle.textContent, elements.startDescription.textContent] = descriptions[mode];
   elements.startBackButton.disabled = !state.previousMode;
   const reviewLength = getWrongQuestions().length;
-  elements.startButton.disabled = mode === "review" && reviewLength === 0;
+  const gradeComplete = getGradePuzzleStatus(state.grade).isComplete;
+  const finishedCourse = gradeComplete && ["grammar", "vocabulary"].includes(mode);
+  const noReviewQuestions = mode === "review" && reviewLength === 0;
+  elements.startButton.disabled = finishedCourse || noReviewQuestions;
   elements.startButton.replaceChildren();
   elements.startButton.append(document.createTextNode(
-    mode === "review" && reviewLength === 0 ? "復習する問題はありません ✓" : "クイズをはじめる ",
+    finishedCourse
+      ? "パズル完成！次の周回へ進んでね"
+      : noReviewQuestions
+        ? "復習する問題はありません ✓"
+        : "クイズをはじめる ",
   ));
-  if (mode !== "review" || reviewLength > 0) {
+  if (!elements.startButton.disabled) {
     const arrow = document.createElement("span");
     arrow.setAttribute("aria-hidden", "true");
     arrow.textContent = "→";
@@ -258,7 +309,6 @@ function setGrade(grade) {
     tab.setAttribute("aria-pressed", String(selected));
   });
   setMode(state.mode);
-  updateGradeProgress();
 }
 
 function getQuizScope() {
@@ -266,15 +316,48 @@ function getQuizScope() {
   return `${state.grade}:${mode}`;
 }
 
+function getMasteryId(question) {
+  if (question.kind === "grammar") return question.id;
+  if (question.kind === "vocabulary") return `vocabulary:${question.id.split(":").pop()}`;
+  return null;
+}
+
+function getQuestionGrade(question) {
+  for (const [grade, gradeData] of Object.entries(state.gradeData)) {
+    if (question.kind === "grammar") {
+      const questionId = question.id.slice("grammar:".length);
+      if (gradeData.grammar.some((item) => String(item.id) === questionId)) return Number(grade);
+    }
+    if (question.kind === "vocabulary") {
+      const wordId = question.id.split(":").pop();
+      if (gradeData.vocabulary.some((word) => String(word.id) === wordId)) return Number(grade);
+    }
+  }
+  return null;
+}
+
+function createNonRepeatingQuiz(questions, scope) {
+  if (questions.length === 0) return [];
+  const seenIds = getSeenQuestionIds(scope);
+  const unseenQuestions = questions.filter((question) => !seenIds.includes(question.id));
+  if (unseenQuestions.length === 0) {
+    resetSeenQuestionIds(scope);
+    return createQuiz(questions);
+  }
+  return createQuiz(unseenQuestions);
+}
+
 function buildQuestionSet() {
+  const masteredIds = new Set(getGradePuzzleProgress(state.grade).masteredIds);
+  const scope = getQuizScope();
   if (state.mode === "grammar") {
-    return createQuizFromUnseen(createGrammarQuestions(state.grammar), getSeenQuestionIds(getQuizScope()));
+    const questions = createGrammarQuestions(state.grammar)
+      .filter((question) => !masteredIds.has(question.id));
+    return createNonRepeatingQuiz(questions, scope);
   }
   if (state.mode === "vocabulary") {
-    return createQuizFromUnseen(
-      createVocabularyQuestions(state.vocabulary, state.vocabularyMode),
-      getSeenQuestionIds(getQuizScope()),
-    );
+    const words = state.vocabulary.filter((word) => !masteredIds.has(`vocabulary:${word.id}`));
+    return createNonRepeatingQuiz(createVocabularyQuestions(words, state.vocabularyMode), scope);
   }
   return createReviewQuestions(state.allGrammar, state.allVocabulary, getWrongQuestions());
 }
@@ -421,6 +504,7 @@ function submitAnswer(answer, selectedButton) {
   const question = state.questions[state.questionIndex];
   const correct = checkAnswer(question, answer);
   const isReview = state.mode === "review";
+  const questionGrade = getQuestionGrade(question);
 
   try {
     const result = recordAnswer(correct, isReview);
@@ -432,12 +516,19 @@ function submitAnswer(answer, selectedButton) {
     };
     state.sessionXp += correct ? (isReview ? 15 : 10) : 0;
     const wrongIds = getWrongQuestions();
+    const wrongIdsToRemove = new Set([question.id]);
+    if (correct && question.kind === "vocabulary") {
+      const wordId = question.id.split(":").pop();
+      VOCABULARY_MODES.forEach((mode) => wrongIdsToRemove.add(`vocabulary:${mode}:${wordId}`));
+    }
     saveWrongQuestions(correct
-      ? wrongIds.filter((id) => id !== question.id)
+      ? wrongIds.filter((id) => !wrongIdsToRemove.has(id))
       : [...wrongIds, question.id]);
-    if (state.mode !== "review") {
-      markQuestionSeen(getQuizScope(), question.id);
-      updateGradeProgress();
+    if (questionGrade !== null) {
+      const scopeMode = question.kind === "grammar" ? "grammar" : question.unit;
+      markQuestionSeen(`${questionGrade}:${scopeMode}`, question.id);
+      if (correct) markQuestionMastered(questionGrade, getMasteryId(question));
+      if (questionGrade === state.grade) updateGradeProgress();
     }
     if (correct) state.correctAnswers += 1;
     updateStats();
@@ -531,10 +622,19 @@ function showResults() {
   }
   elements.questionPanel.hidden = true;
   elements.resultPanel.hidden = false;
+  updateGradeProgress();
   elements.resultEmoji.textContent = perfect ? "🏆" : state.correctAnswers >= state.questions.length / 2 ? "🎉" : "🌱";
   elements.resultTitle.textContent = perfect ? "全問正解！すごいね！" : "よくがんばったね！";
   elements.resultScore.textContent = `${state.questions.length}問中 ${state.correctAnswers}問正解`;
   elements.resultXp.textContent = `今回の獲得 XP：${state.sessionXp + bonus} XP`;
+  const puzzleComplete = isGradePuzzleComplete(state.grade);
+  const againLabel = document.createElement("span");
+  againLabel.setAttribute("aria-hidden", "true");
+  againLabel.textContent = puzzleComplete ? "→" : "↻";
+  elements.againButton.replaceChildren(
+    document.createTextNode(puzzleComplete ? "パズルを確認する " : "もう一度チャレンジ "),
+    againLabel,
+  );
   elements.progressBar.style.width = "100%";
   vibrate(perfect ? [100, 50, 100, 50, 100, 50, 250] : [80, 50, 80]);
   if (state.settings.sound) playEffect(perfect ? "perfect" : "clear");
@@ -560,11 +660,13 @@ function goBackFromQuestion() {
   }
   elements.questionPanel.hidden = true;
   elements.startPanel.hidden = false;
+  updateGradeProgress();
 }
 
 function goBackFromResults() {
   elements.resultPanel.hidden = true;
   elements.questionPanel.hidden = false;
+  updateGradeProgress();
 }
 
 async function initialize() {
@@ -599,13 +701,24 @@ async function initialize() {
     elements.resultBackButton.addEventListener("click", goBackFromResults);
     elements.nextButton.addEventListener("click", nextQuestion);
     elements.againButton.addEventListener("click", () => {
+      if (isGradePuzzleComplete(state.grade)) {
+        setMode(state.mode);
+        return;
+      }
       elements.resultPanel.hidden = true;
       elements.startPanel.hidden = false;
       startQuiz();
     });
+    elements.nextPuzzleRoundButton.addEventListener("click", () => {
+      startNextGradePuzzleRound(state.grade);
+      setMode(state.mode);
+      showMessage(`中学${state.grade}年生の${getGradePuzzleProgress(state.grade).round}周目を始めよう！`);
+    });
     elements.wallpaperCollectionButton.addEventListener("click", openWallpaperCollection);
     elements.wallpaperDialogClose.addEventListener("click", () => elements.wallpaperDialog.close());
     elements.resultWallpaperButton.addEventListener("click", openWallpaperCollection);
+    elements.gradeProgressOpen.addEventListener("click", openGradeProgress);
+    elements.gradeProgressClose.addEventListener("click", () => elements.gradeProgressDialog.close());
     elements.tabs.forEach((tab) => tab.addEventListener("click", () => setMode(tab.dataset.mode)));
     elements.vocabModes.forEach((button) => {
       button.addEventListener("click", () => {

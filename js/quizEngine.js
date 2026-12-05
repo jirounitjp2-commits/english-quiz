@@ -100,12 +100,6 @@ export function createQuiz(questions, limit = QUIZ_LENGTH) {
   return shuffle(questions).slice(0, limit);
 }
 
-export function createQuizFromUnseen(questions, seenIds, limit = QUIZ_LENGTH) {
-  const seen = new Set(seenIds);
-  const unseenQuestions = questions.filter((question) => !seen.has(question.id));
-  return createQuiz(unseenQuestions.length ? unseenQuestions : questions, limit);
-}
-
 export function checkAnswer(question, answer) {
   return question.answer === answer;
 }

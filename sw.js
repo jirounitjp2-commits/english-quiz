@@ -1,4 +1,4 @@
-const CACHE_NAME = "english-quiz-v26";
+const CACHE_NAME = "english-quiz-v27";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -26,6 +26,12 @@ const APP_SHELL = [
   "./assets/wallpaper-level-4.svg",
   "./assets/wallpaper-level-5.svg",
   "./assets/wallpaper-level-10.svg",
+  "./assets/grade-1-puzzle-round-1.webp",
+  "./assets/grade-1-puzzle-round-2.webp",
+  "./assets/grade-2-puzzle-round-1.webp",
+  "./assets/grade-2-puzzle-round-2.webp",
+  "./assets/grade-3-puzzle-round-1.webp",
+  "./assets/grade-3-puzzle-round-2.webp",
 ];
 
 self.addEventListener("install", (event) => {

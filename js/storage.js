@@ -3,6 +3,7 @@ const KEYS = {
   wrong: "wrongQuestions",
   settings: "settings",
   questionProgress: "questionProgress",
+  gradePuzzleProgress: "gradePuzzleProgress",
 };
 
 const EMPTY_STATS = {
@@ -89,13 +90,6 @@ export function getSeenQuestionIds(scope) {
   return Array.isArray(ids) ? ids : [];
 }
 
-export function getSeenQuestionIdsForGrade(grade) {
-  const prefix = `${grade}:`;
-  return [...new Set(Object.entries(getQuestionProgress())
-    .filter(([scope, ids]) => scope.startsWith(prefix) && Array.isArray(ids))
-    .flatMap(([, ids]) => ids.filter((id) => typeof id === "string")))];
-}
-
 export function markQuestionSeen(scope, questionId) {
   const progress = getQuestionProgress();
   progress[scope] = [...new Set([
@@ -103,6 +97,51 @@ export function markQuestionSeen(scope, questionId) {
     questionId,
   ])];
   storage.setItem(KEYS.questionProgress, JSON.stringify(progress));
+}
+
+export function resetSeenQuestionIds(scope) {
+  const progress = getQuestionProgress();
+  delete progress[scope];
+  storage.setItem(KEYS.questionProgress, JSON.stringify(progress));
+}
+
+function getGradePuzzleStore() {
+  const progress = read(KEYS.gradePuzzleProgress, {});
+  return progress && typeof progress === "object" && !Array.isArray(progress) ? progress : {};
+}
+
+export function getGradePuzzleProgress(grade) {
+  const progress = getGradePuzzleStore()[String(grade)];
+  return {
+    round: Number.isSafeInteger(progress?.round) && progress.round > 0 ? progress.round : 1,
+    masteredIds: Array.isArray(progress?.masteredIds)
+      ? progress.masteredIds.filter((id) => typeof id === "string")
+      : [],
+  };
+}
+
+export function markQuestionMastered(grade, questionId) {
+  const store = getGradePuzzleStore();
+  const progress = getGradePuzzleProgress(grade);
+  store[String(grade)] = {
+    ...progress,
+    masteredIds: [...new Set([...progress.masteredIds, questionId])],
+  };
+  storage.setItem(KEYS.gradePuzzleProgress, JSON.stringify(store));
+}
+
+export function startNextGradePuzzleRound(grade) {
+  const store = getGradePuzzleStore();
+  const progress = getGradePuzzleProgress(grade);
+  store[String(grade)] = { round: progress.round + 1, masteredIds: [] };
+  storage.setItem(KEYS.gradePuzzleProgress, JSON.stringify(store));
+
+  const questionProgress = getQuestionProgress();
+  const scopePrefix = `${grade}:`;
+  Object.keys(questionProgress)
+    .filter((scope) => scope.startsWith(scopePrefix))
+    .forEach((scope) => { delete questionProgress[scope]; });
+  storage.setItem(KEYS.questionProgress, JSON.stringify(questionProgress));
 }
 
 export function getLevel(xp) {

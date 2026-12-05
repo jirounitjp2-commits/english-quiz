@@ -43,11 +43,12 @@
       </section>
 
       <section class="stats-grid" aria-label="学習統計">
-        <article class="stat-card accuracy-card">
+        <button class="stat-card accuracy-card" id="grade-progress-open" type="button" aria-haspopup="dialog" aria-label="正答率をタップして学年別パズルを確認">
           <span class="stat-icon" aria-hidden="true">🎯</span>
           <div><p>正答率</p><strong id="accuracy-value">--%</strong></div>
           <span id="answered-count" class="stat-note">0問チャレンジ</span>
-        </article>
+          <span class="grade-progress-hint">タップして学年別パズルを確認</span>
+        </button>
         <button class="stat-card level-card" id="wallpaper-collection-button" type="button" aria-haspopup="dialog" aria-label="壁紙コレクションを開く">
           <span class="stat-icon" aria-hidden="true">⭐</span>
           <div><p>レベル</p><strong id="level-value">Lv.1</strong></div>
@@ -70,15 +71,6 @@
           <button class="grade-tab" type="button" data-grade="2" aria-pressed="false"><span aria-hidden="true">🎀</span> 中2</button>
           <button class="grade-tab" type="button" data-grade="3" aria-pressed="false"><span aria-hidden="true">👑</span> 中3</button>
         </div>
-
-        <section class="grade-progress" aria-label="学年ごとの学習進捗">
-          <div class="grade-progress-heading">
-            <strong id="grade-progress-label">中学1年生のパズル</strong>
-            <span id="grade-progress-count">0 / 0問</span>
-          </div>
-          <div class="grade-puzzle" id="grade-puzzle" role="progressbar" aria-label="学年の問題に挑戦した進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-          <p class="grade-progress-percent" id="grade-progress-percent">0% 挑戦済み</p>
-        </section>
 
         <div class="mode-tabs" role="tablist" aria-label="学習モード">
           <button class="mode-tab is-active" type="button" role="tab" aria-selected="true" data-mode="grammar">
@@ -152,6 +144,32 @@
           </div>
         </div>
       </section>
+
+      <dialog class="wallpaper-dialog grade-progress-dialog" id="grade-progress-dialog" aria-labelledby="grade-progress-dialog-title">
+        <div class="wallpaper-dialog-heading">
+          <div>
+            <p class="eyebrow">LEARNING PROGRESS</p>
+            <h2 id="grade-progress-dialog-title">学年別パズル</h2>
+          </div>
+          <button class="icon-button wallpaper-close" id="grade-progress-close" type="button" aria-label="閉じる">×</button>
+        </div>
+        <p class="wallpaper-description">学年の履修範囲をすべて正解すると画像が完成します。正解するたびにピースが埋まります。</p>
+        <div class="grade-tabs" role="group" aria-label="パズルを見る学年">
+          <button class="grade-tab is-active" type="button" data-grade="1" aria-pressed="true"><span aria-hidden="true">🌸</span> 中1</button>
+          <button class="grade-tab" type="button" data-grade="2" aria-pressed="false"><span aria-hidden="true">🎀</span> 中2</button>
+          <button class="grade-tab" type="button" data-grade="3" aria-pressed="false"><span aria-hidden="true">👑</span> 中3</button>
+        </div>
+        <section class="grade-progress" aria-label="選択した学年の学習進捗">
+          <div class="grade-progress-heading">
+            <strong id="grade-progress-label">中学1年生のパズル（1周目）</strong>
+            <span id="grade-progress-count">0 / 0問</span>
+          </div>
+          <div class="grade-puzzle" id="grade-puzzle" role="progressbar" aria-label="学年の問題に正解した進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          <p class="grade-progress-percent" id="grade-progress-percent">0% 正解済み</p>
+          <p class="grade-progress-status" id="grade-progress-status"></p>
+          <button type="button" class="grade-next-round-button" id="next-puzzle-round-button" hidden></button>
+        </section>
+      </dialog>
 
       <dialog class="wallpaper-dialog" id="wallpaper-dialog" aria-labelledby="wallpaper-dialog-title">
         <div class="wallpaper-dialog-heading">
