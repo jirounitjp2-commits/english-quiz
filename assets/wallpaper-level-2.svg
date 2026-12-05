@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f0e5ff"/><stop offset="1" stop-color="#ffe4f2"/></linearGradient>
+    <pattern id="dots" width="150" height="150" patternUnits="userSpaceOnUse"><circle cx="24" cy="27" r="8" fill="#fff" opacity=".72"/><circle cx="112" cy="91" r="5" fill="#c6a5ff" opacity=".55"/><path d="M66 125l7 14 15 2-11 11 3 15-14-7-13 7 3-15-11-11 15-2z" fill="#fff" opacity=".65"/></pattern>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)"/><rect width="1080" height="1920" fill="url(#dots)"/>
+  <circle cx="540" cy="880" r="350" fill="#fff" opacity=".48"/>
+  <path d="M380 870c0-95 72-170 160-170s160 75 160 170v155c0 65-48 118-108 118H488c-60 0-108-53-108-118z" fill="#d2b8ff" opacity=".65"/>
+  <circle cx="480" cy="890" r="15" fill="#755ca0"/><circle cx="600" cy="890" r="15" fill="#755ca0"/>
+  <path d="M510 960q30 28 60 0" fill="none" stroke="#755ca0" stroke-width="12" stroke-linecap="round"/>
+  <text x="540" y="1300" text-anchor="middle" fill="#72579a" font-family="sans-serif" font-size="54" font-weight="700">LEVEL 2</text>
+  <text x="540" y="1370" text-anchor="middle" fill="#987bb8" font-family="sans-serif" font-size="34">Little steps, big dreams</text>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#d8f6f0"/><stop offset=".5" stop-color="#dcecff"/><stop offset="1" stop-color="#f5e1ff"/></linearGradient>
+    <pattern id="bubbles" width="220" height="210" patternUnits="userSpaceOnUse"><circle cx="36" cy="45" r="24" fill="#fff" opacity=".38"/><circle cx="152" cy="122" r="42" fill="#fff" opacity=".3"/><circle cx="201" cy="20" r="10" fill="#8bd8ce" opacity=".5"/></pattern>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)"/><rect width="1080" height="1920" fill="url(#bubbles)"/>
+  <path d="M0 1030q270-150 540 0t540 0v890H0z" fill="#fff" opacity=".42"/>
+  <path d="M340 795q200-215 400 0-200 215-400 0z" fill="#fff" opacity=".7"/>
+  <circle cx="540" cy="795" r="88" fill="#9bdcd5"/>
+  <path d="M535 730v130m-65-65h140" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+  <text x="540" y="1190" text-anchor="middle" fill="#477c87" font-family="sans-serif" font-size="54" font-weight="700">LEVEL 4</text>
+  <text x="540" y="1260" text-anchor="middle" fill="#6699a3" font-family="sans-serif" font-size="34">Keep growing, keep glowing</text>
+</svg>

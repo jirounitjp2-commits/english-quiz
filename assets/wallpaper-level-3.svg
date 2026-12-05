@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#fff3cd"/><stop offset=".55" stop-color="#ffe3e9"/><stop offset="1" stop-color="#e8ddff"/></linearGradient>
+    <pattern id="stars" width="190" height="180" patternUnits="userSpaceOnUse"><path d="M40 23l10 22 24 2-18 15 6 24-22-13-21 13 5-24L6 47l24-2z" fill="#fff" opacity=".75"/><circle cx="134" cy="110" r="9" fill="#ffb766" opacity=".62"/></pattern>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)"/><rect width="1080" height="1920" fill="url(#stars)"/>
+  <circle cx="540" cy="790" r="270" fill="#fff" opacity=".65"/>
+  <path d="M540 570l67 138 153 22-110 107 26 152-136-72-136 72 26-152-110-107 153-22z" fill="#ffc768"/>
+  <path d="M540 650l44 91 100 14-72 70 17 99-89-47-89 47 17-99-72-70 100-14z" fill="#fff1ba"/>
+  <text x="540" y="1170" text-anchor="middle" fill="#9b5b69" font-family="sans-serif" font-size="54" font-weight="700">LEVEL 3</text>
+  <text x="540" y="1240" text-anchor="middle" fill="#bf7c89" font-family="sans-serif" font-size="34">Shine in your own way</text>
+  <path d="M225 1490q315 130 630 0" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+</svg>

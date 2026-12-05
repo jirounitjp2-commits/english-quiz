@@ -127,6 +127,8 @@ footer { margin-top: 15px; color: #9aa2b6; text-align: center; font-size: 11px; 
   .stat-card strong { font-size: 19px; }
   .mode-tab { font-size: 11px; }
   .quiz-card { border-radius: 20px; }
+  .wallpaper-dialog { padding: 17px; }
+  .wallpaper-item { padding: 8px; }
 }
 
 /* ===== Cute theme ===== */
@@ -160,6 +162,25 @@ h1 span { color: #ffb400; }
 .level-card { border-color: #ffefb8; box-shadow: 0 6px 0 #ffefb8; }
 .stat-icon { border-radius: 50%; background: #ffeaf3; }
 .level-card .stat-icon { background: #fff6cf; }
+.level-card { width: 100%; color: var(--ink); cursor: pointer; font: inherit; text-align: left; }
+.wallpaper-hint { grid-column: 2; color: #e0568d; font-size: 10px; font-weight: 700; }
+.wallpaper-dialog { width: min(560px, calc(100% - 28px)); max-height: min(85vh, 760px); padding: 22px; border: 2px solid #ffd9e8; border-radius: 26px; background: #fffafd; color: var(--ink); box-shadow: 0 16px 50px #4a356044; }
+.wallpaper-dialog::backdrop { background: #4a356077; backdrop-filter: blur(3px); }
+.wallpaper-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wallpaper-dialog-heading .eyebrow { margin-bottom: 4px; }
+.wallpaper-close { flex: 0 0 42px; color: #b08ba8; cursor: pointer; font-size: 25px; }
+.wallpaper-description { margin: 12px 0 18px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.wallpaper-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wallpaper-item { min-width: 0; padding: 12px; border: 2px solid #ffe0ec; border-radius: 18px; background: #fff; text-align: center; }
+.wallpaper-item h3 { margin: 0 0 9px; color: #6b4a85; font-size: 14px; }
+.wallpaper-preview { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border: 1px solid #f4e3ee; border-radius: 11px; background: #fff5fa; }
+.wallpaper-download { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; margin-top: 10px; padding: 0 13px; border-radius: 999px; background: #ff6fa5; color: #fff; font-size: 12px; font-weight: 800; text-decoration: none; }
+.wallpaper-download:focus-visible { outline: 3px solid #aeb8ff; outline-offset: 3px; }
+.wallpaper-locked { display: grid; place-items: center; color: #c4afc8; font-size: 32px; }
+.wallpaper-locked-label { margin: 9px 0 0; color: #a895ad; font-size: 11px; }
+.wallpaper-reward-button { padding: 9px 15px; border: 2px solid #ffc5dc; border-radius: 999px; background: #fff; color: #e0568d; cursor: pointer; font-size: 12px; font-weight: 800; }
+.result-wallpaper { margin: -8px 0 17px; }
+.result-wallpaper p { margin-bottom: 9px; color: #e0568d; font-size: 12px; font-weight: 700; }
 .stat-note { color: #b9a6c7; }
 
 .quiz-card { border: 2px solid #ffd9e8; border-radius: 32px; box-shadow: 0 8px 0 #ffd9e8, 0 18px 36px #ff6fa51a; }

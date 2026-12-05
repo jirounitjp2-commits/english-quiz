@@ -48,11 +48,12 @@
           <div><p>正答率</p><strong id="accuracy-value">--%</strong></div>
           <span id="answered-count" class="stat-note">0問チャレンジ</span>
         </article>
-        <article class="stat-card level-card">
+        <button class="stat-card level-card" id="wallpaper-collection-button" type="button" aria-haspopup="dialog" aria-label="壁紙コレクションを開く">
           <span class="stat-icon" aria-hidden="true">⭐</span>
           <div><p>レベル</p><strong id="level-value">Lv.1</strong></div>
           <span id="xp-value" class="stat-note">0 XP</span>
-        </article>
+          <span class="wallpaper-hint">タップして壁紙コレクション</span>
+        </button>
       </section>
 
       <section class="quiz-card" aria-labelledby="section-title">
@@ -134,10 +135,26 @@
             <h3 id="result-title">よくがんばったね！</h3>
             <p class="result-score" id="result-score"></p>
             <p class="result-xp" id="result-xp"></p>
+            <div class="result-wallpaper" id="result-wallpaper" hidden>
+              <p>パーフェクトボーナスで新しい壁紙をゲット！</p>
+              <button type="button" class="wallpaper-reward-button" id="result-wallpaper-button"></button>
+            </div>
             <button type="button" class="primary-button" id="again-button">もう一度チャレンジ <span aria-hidden="true">↻</span></button>
           </div>
         </div>
       </section>
+
+      <dialog class="wallpaper-dialog" id="wallpaper-dialog" aria-labelledby="wallpaper-dialog-title">
+        <div class="wallpaper-dialog-heading">
+          <div>
+            <p class="eyebrow">LEVEL REWARDS</p>
+            <h2 id="wallpaper-dialog-title">壁紙コレクション</h2>
+          </div>
+          <button class="icon-button wallpaper-close" id="wallpaper-dialog-close" type="button" aria-label="閉じる">×</button>
+        </div>
+        <p class="wallpaper-description">レベル2〜5で壁紙をゲット！解放済みの壁紙をダウンロードできます。</p>
+        <div class="wallpaper-grid" id="wallpaper-grid"></div>
+      </dialog>
 
       <p class="app-message" id="app-message" role="status" aria-live="polite"></p>
       <button type="button" class="test-button" id="device-test">🔔 音とバイブのテスト</button>

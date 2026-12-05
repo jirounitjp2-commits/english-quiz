@@ -8,6 +8,7 @@ import { renderTextbook } from "./textbook.js";
 import { textbookUnits } from "./textbook-data.js";
 
 const $ = (selector) => document.querySelector(selector);
+const WALLPAPER_LEVELS = [2, 3, 4, 5, 10];
 const elements = {
   tabs: [...document.querySelectorAll(".mode-tab")],
   gradeTabs: [...document.querySelectorAll(".grade-tab")],
@@ -37,6 +38,8 @@ const elements = {
   resultTitle: $("#result-title"),
   resultScore: $("#result-score"),
   resultXp: $("#result-xp"),
+  resultWallpaper: $("#result-wallpaper"),
+  resultWallpaperButton: $("#result-wallpaper-button"),
   againButton: $("#again-button"),
   appMessage: $("#app-message"),
   soundToggle: $("#sound-toggle"),
@@ -45,6 +48,10 @@ const elements = {
   testButton: $("#device-test"),
   mascot: $(".mascot"),
   textbookPanel: $("#textbook-panel"),
+  wallpaperCollectionButton: $("#wallpaper-collection-button"),
+  wallpaperDialog: $("#wallpaper-dialog"),
+  wallpaperDialogClose: $("#wallpaper-dialog-close"),
+  wallpaperGrid: $("#wallpaper-grid"),
 };
 
 const state = {
@@ -64,6 +71,8 @@ const state = {
   settings: { sound: true },
   hasAnswered: false,
   bonusAwarded: false,
+  bonusXp: 0,
+  bonusWallpaperLevel: null,
 };
 
 function showMessage(message, isError = false) {
@@ -73,15 +82,53 @@ function showMessage(message, isError = false) {
 
 function updateStats() {
   const stats = getStats();
+  const level = getLevel(stats.xp);
   const accuracy = stats.totalAnswered
     ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100)
     : null;
   $("#accuracy-value").textContent = accuracy === null ? "--%" : `${accuracy}%`;
   $("#answered-count").textContent = `${stats.totalAnswered}問チャレンジ`;
-  $("#level-value").textContent = `Lv.${getLevel(stats.xp)}`;
+  $("#level-value").textContent = `Lv.${level}`;
+  elements.wallpaperCollectionButton.setAttribute("aria-label", `レベル Lv.${level}。壁紙コレクションを開く`);
   $("#xp-value").textContent = `${stats.xp} XP`;
   $("#streak-count").textContent = stats.streak;
   elements.reviewCount.textContent = getWrongQuestions().length;
+}
+
+function openWallpaperCollection() {
+  const currentLevel = getLevel(getStats().xp);
+  const items = WALLPAPER_LEVELS.map((level) => {
+    const item = document.createElement("article");
+    item.className = "wallpaper-item";
+    const title = document.createElement("h3");
+    title.textContent = `レベル ${level}`;
+    item.append(title);
+
+    if (level <= currentLevel) {
+      const preview = document.createElement("img");
+      preview.className = "wallpaper-preview";
+      preview.src = `./assets/wallpaper-level-${level}.svg`;
+      preview.alt = `レベル${level}の壁紙プレビュー`;
+      const download = document.createElement("a");
+      download.className = "wallpaper-download";
+      download.href = preview.src;
+      download.download = `english-quiz-wallpaper-level-${level}.svg`;
+      download.textContent = "ダウンロード";
+      item.append(preview, download);
+    } else {
+      const locked = document.createElement("div");
+      locked.className = "wallpaper-preview wallpaper-locked";
+      locked.textContent = "🔒";
+      locked.setAttribute("aria-label", "ロック中");
+      const status = document.createElement("p");
+      status.className = "wallpaper-locked-label";
+      status.textContent = `レベル ${level} で解放`;
+      item.append(locked, status);
+    }
+    return item;
+  });
+  elements.wallpaperGrid.replaceChildren(...items);
+  elements.wallpaperDialog.showModal();
 }
 
 function setMode(mode) {
@@ -176,6 +223,8 @@ function startQuiz() {
   state.correctAnswers = 0;
   state.sessionXp = 0;
   state.bonusAwarded = false;
+  state.bonusXp = 0;
+  state.bonusWallpaperLevel = null;
   elements.startPanel.hidden = true;
   elements.resultPanel.hidden = true;
   elements.questionPanel.hidden = false;
@@ -229,7 +278,13 @@ function renderQuestion() {
   });
 
   if (previousAnswer) {
-    renderAnswerFeedback(question, previousAnswer.answer, previousAnswer.correct, previousAnswer.leveledUp);
+    renderAnswerFeedback(
+      question,
+      previousAnswer.answer,
+      previousAnswer.correct,
+      previousAnswer.leveledUp,
+      previousAnswer.wallpaperLevel,
+    );
     elements.nextButton.hidden = false;
     elements.nextButton.textContent = state.questionIndex + 1 === state.questions.length
       ? "結果を見る →"
@@ -239,7 +294,7 @@ function renderQuestion() {
   if (question.unit === "listening" && state.settings.sound) playQuestionAudio();
 }
 
-function renderAnswerFeedback(question, answer, correct, leveledUp = false) {
+function renderAnswerFeedback(question, answer, correct, leveledUp = false, wallpaperLevel = null) {
   elements.feedback.hidden = false;
   elements.feedback.className = `answer-feedback ${correct ? "is-correct" : "is-wrong"}`;
   const feedbackTitle = document.createElement("strong");
@@ -268,6 +323,14 @@ function renderAnswerFeedback(question, answer, correct, leveledUp = false) {
     levelUp.className = "level-up";
     levelUp.textContent = "⭐ レベルアップ！";
     elements.feedback.append(levelUp);
+    if (WALLPAPER_LEVELS.includes(wallpaperLevel)) {
+      const reward = document.createElement("button");
+      reward.className = "wallpaper-reward-button";
+      reward.type = "button";
+      reward.textContent = `🎁 レベル${wallpaperLevel}の壁紙をゲット！`;
+      reward.addEventListener("click", openWallpaperCollection);
+      elements.feedback.append(reward);
+    }
   }
 }
 
@@ -293,6 +356,7 @@ function submitAnswer(answer, selectedButton) {
       answer,
       correct,
       leveledUp: result.leveledUp,
+      wallpaperLevel: result.leveledUp ? getLevel(result.stats.xp) : null,
     };
     state.sessionXp += correct ? (isReview ? 15 : 10) : 0;
     const wrongIds = getWrongQuestions();
@@ -316,7 +380,13 @@ function submitAnswer(answer, selectedButton) {
       if (button.dataset.answer === question.answer) button.classList.add("show-correct");
     });
 
-    renderAnswerFeedback(question, answer, correct, result.leveledUp);
+    renderAnswerFeedback(
+      question,
+      answer,
+      correct,
+      result.leveledUp,
+      result.leveledUp ? getLevel(result.stats.xp) : null,
+    );
     elements.nextButton.hidden = false;
     elements.nextButton.textContent = state.questionIndex + 1 === state.questions.length
       ? "結果を見る →"
@@ -358,19 +428,30 @@ function runDeviceTest() {
 }
 
 function showResults() {
+  elements.resultWallpaper.hidden = true;
   const perfect = state.correctAnswers === state.questions.length;
-  let bonus = 0;
+  let bonus = state.bonusXp;
   if (perfect && state.questions.length > 0 && !state.bonusAwarded) {
     try {
       const stats = getStats();
+      const previousLevel = getLevel(stats.xp);
       stats.xp += 50;
       saveStats(stats);
       bonus = 50;
       state.bonusAwarded = true;
+      state.bonusXp = bonus;
       updateStats();
+      const newLevel = getLevel(stats.xp);
+      if (newLevel > previousLevel && WALLPAPER_LEVELS.includes(newLevel)) {
+        state.bonusWallpaperLevel = newLevel;
+      }
     } catch (error) {
       showMessage(`ボーナスXPを保存できませんでした: ${error.message}`, true);
     }
+  }
+  if (state.bonusWallpaperLevel !== null) {
+    elements.resultWallpaper.hidden = false;
+    elements.resultWallpaperButton.textContent = `🎁 レベル${state.bonusWallpaperLevel}の壁紙をゲット！`;
   }
   elements.questionPanel.hidden = true;
   elements.resultPanel.hidden = false;
@@ -446,6 +527,9 @@ async function initialize() {
       elements.startPanel.hidden = false;
       startQuiz();
     });
+    elements.wallpaperCollectionButton.addEventListener("click", openWallpaperCollection);
+    elements.wallpaperDialogClose.addEventListener("click", () => elements.wallpaperDialog.close());
+    elements.resultWallpaperButton.addEventListener("click", openWallpaperCollection);
     elements.tabs.forEach((tab) => tab.addEventListener("click", () => setMode(tab.dataset.mode)));
     elements.vocabModes.forEach((button) => {
       button.addEventListener("click", () => {
