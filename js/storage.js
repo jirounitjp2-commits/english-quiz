@@ -2,6 +2,7 @@ const KEYS = {
   stats: "quizStats",
   wrong: "wrongQuestions",
   settings: "settings",
+  questionProgress: "questionProgress",
 };
 
 const EMPTY_STATS = {
@@ -76,6 +77,32 @@ export function getSettings() {
 
 export function saveSettings(settings) {
   storage.setItem(KEYS.settings, JSON.stringify(settings));
+}
+
+function getQuestionProgress() {
+  const progress = read(KEYS.questionProgress, {});
+  return progress && typeof progress === "object" && !Array.isArray(progress) ? progress : {};
+}
+
+export function getSeenQuestionIds(scope) {
+  const ids = getQuestionProgress()[scope];
+  return Array.isArray(ids) ? ids : [];
+}
+
+export function getSeenQuestionIdsForGrade(grade) {
+  const prefix = `${grade}:`;
+  return [...new Set(Object.entries(getQuestionProgress())
+    .filter(([scope, ids]) => scope.startsWith(prefix) && Array.isArray(ids))
+    .flatMap(([, ids]) => ids.filter((id) => typeof id === "string")))];
+}
+
+export function markQuestionSeen(scope, questionId) {
+  const progress = getQuestionProgress();
+  progress[scope] = [...new Set([
+    ...(Array.isArray(progress[scope]) ? progress[scope] : []),
+    questionId,
+  ])];
+  storage.setItem(KEYS.questionProgress, JSON.stringify(progress));
 }
 
 export function getLevel(xp) {

@@ -1,7 +1,26 @@
 import { celebrate, shake, vibrate } from "./animation.js";
-import { QUIZ_LENGTH, checkAnswer, createGrammarQuestions, createQuiz, createVocabularyQuestions } from "./quizEngine.js";
+import {
+  QUIZ_LENGTH,
+  checkAnswer,
+  createGrammarQuestions,
+  createQuiz,
+  createQuizFromUnseen,
+  createVocabularyQuestions,
+} from "./quizEngine.js";
 import { createReviewQuestions } from "./reviewEngine.js";
-import { getLevel, getSettings, getStats, getWrongQuestions, recordAnswer, saveSettings, saveStats, saveWrongQuestions } from "./storage.js";
+import {
+  getLevel,
+  getSeenQuestionIds,
+  getSeenQuestionIdsForGrade,
+  getSettings,
+  getStats,
+  getWrongQuestions,
+  markQuestionSeen,
+  recordAnswer,
+  saveSettings,
+  saveStats,
+  saveWrongQuestions,
+} from "./storage.js";
 import { speak, unlockSpeech } from "./speech.js";
 import { playEffect, unlockAudio } from "./sound.js";
 import { renderTextbook } from "./textbook.js";
@@ -9,6 +28,7 @@ import { textbookUnits } from "./textbook-data.js";
 
 const $ = (selector) => document.querySelector(selector);
 const WALLPAPER_LEVELS = [2, 3, 4, 5, 10];
+const VOCABULARY_MODES = ["meaning", "reading", "spelling", "listening"];
 const elements = {
   tabs: [...document.querySelectorAll(".mode-tab")],
   gradeTabs: [...document.querySelectorAll(".grade-tab")],
@@ -52,6 +72,10 @@ const elements = {
   wallpaperDialog: $("#wallpaper-dialog"),
   wallpaperDialogClose: $("#wallpaper-dialog-close"),
   wallpaperGrid: $("#wallpaper-grid"),
+  gradeProgressLabel: $("#grade-progress-label"),
+  gradeProgressCount: $("#grade-progress-count"),
+  gradeProgressPercent: $("#grade-progress-percent"),
+  gradePuzzle: $("#grade-puzzle"),
 };
 
 const state = {
@@ -93,6 +117,40 @@ function updateStats() {
   $("#xp-value").textContent = `${stats.xp} XP`;
   $("#streak-count").textContent = stats.streak;
   elements.reviewCount.textContent = getWrongQuestions().length;
+}
+
+function getGradeQuestionIds(grade) {
+  const gradeData = state.gradeData[grade];
+  return [
+    ...gradeData.grammar.map((question) => `grammar:${question.id}`),
+    ...VOCABULARY_MODES.flatMap((mode) =>
+      gradeData.vocabulary.map((word) => `vocabulary:${mode}:${word.id}`)),
+  ];
+}
+
+function updateGradeProgress() {
+  const questionIds = getGradeQuestionIds(state.grade);
+  const questionIdSet = new Set(questionIds);
+  const completed = getSeenQuestionIdsForGrade(state.grade)
+    .filter((questionId) => questionIdSet.has(questionId)).length;
+  const percent = questionIds.length ? (completed / questionIds.length) * 100 : 0;
+  const filledPieces = completed ? Math.ceil(percent / 10) : 0;
+
+  elements.gradeProgressLabel.textContent = `中学${state.grade}年生のパズル`;
+  elements.gradeProgressCount.textContent = `${completed} / ${questionIds.length}問`;
+  elements.gradeProgressPercent.textContent = `${Math.floor(percent)}% 挑戦済み`;
+  elements.gradePuzzle.setAttribute("aria-valuenow", String(Math.floor(percent)));
+  elements.gradePuzzle.setAttribute(
+    "aria-valuetext",
+    `中学${state.grade}年生、${completed} / ${questionIds.length}問、${Math.floor(percent)}% 挑戦済み`,
+  );
+  elements.gradePuzzle.replaceChildren(...Array.from({ length: 10 }, (_, index) => {
+    const piece = document.createElement("span");
+    piece.className = "puzzle-piece";
+    piece.setAttribute("aria-hidden", "true");
+    if (index < filledPieces) piece.classList.add("is-filled");
+    return piece;
+  }));
 }
 
 function openWallpaperCollection() {
@@ -200,14 +258,23 @@ function setGrade(grade) {
     tab.setAttribute("aria-pressed", String(selected));
   });
   setMode(state.mode);
+  updateGradeProgress();
+}
+
+function getQuizScope() {
+  const mode = state.mode === "vocabulary" ? state.vocabularyMode : state.mode;
+  return `${state.grade}:${mode}`;
 }
 
 function buildQuestionSet() {
   if (state.mode === "grammar") {
-    return createQuiz(createGrammarQuestions(state.grammar));
+    return createQuizFromUnseen(createGrammarQuestions(state.grammar), getSeenQuestionIds(getQuizScope()));
   }
   if (state.mode === "vocabulary") {
-    return createQuiz(createVocabularyQuestions(state.vocabulary, state.vocabularyMode));
+    return createQuizFromUnseen(
+      createVocabularyQuestions(state.vocabulary, state.vocabularyMode),
+      getSeenQuestionIds(getQuizScope()),
+    );
   }
   return createReviewQuestions(state.allGrammar, state.allVocabulary, getWrongQuestions());
 }
@@ -218,6 +285,7 @@ function startQuiz() {
     showMessage("出題できる問題がありません。データを確認してください。", true);
     return;
   }
+  elements.questionCount.textContent = `全${state.questions.length}問`;
   state.questionIndex = 0;
   state.answers = Array(state.questions.length).fill(null);
   state.correctAnswers = 0;
@@ -367,6 +435,10 @@ function submitAnswer(answer, selectedButton) {
     saveWrongQuestions(correct
       ? wrongIds.filter((id) => id !== question.id)
       : [...wrongIds, question.id]);
+    if (state.mode !== "review") {
+      markQuestionSeen(getQuizScope(), question.id);
+      updateGradeProgress();
+    }
     if (correct) state.correctAnswers += 1;
     updateStats();
     selectedButton.classList.add(correct ? "is-correct" : "is-wrong");
